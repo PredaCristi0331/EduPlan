@@ -1,0 +1,125 @@
+﻿@model IEnumerable<EduPlan.Models.Order>
+
+@using EduPlan.Models.Enums
+
+@{
+    ViewData["Title"] = "Manage Orders";
+    var selectedStatus =
+        ViewBag.StatusFilter as OrderStatus?;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Manage Orders</h1>
+        <p class="text-muted">
+            View orders and their payment status.
+        </p>
+    </div>
+
+    <a asp-action="Dashboard"
+       class="btn btn-outline-secondary">
+        Dashboard
+    </a>
+</div>
+
+<form asp-action="Orders"
+      method="get"
+      class="card card-body shadow-sm mb-4">
+    <div class="row align-items-end g-3">
+        <div class="col-md-4">
+            <label class="form-label">
+                Status
+            </label>
+
+            <select name="status"
+                    class="form-select">
+                <option value="">All</option>
+
+                @foreach (var status in
+                    (OrderStatus[])ViewBag.OrderStatuses)
+                {
+                    <option value="@status"
+                            selected="@(selectedStatus == status)">
+                        @status
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <button type="submit"
+                    class="btn btn-primary">
+                Filter
+            </button>
+
+            <a asp-action="Orders"
+               class="btn btn-outline-secondary">
+                Reset
+            </a>
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+        <tr>
+            <th>Order</th>
+            <th>Client</th>
+            <th>Date</th>
+            <th>Materials</th>
+            <th>Total</th>
+            <th>Order</th>
+            <th>Payment</th>
+            <th></th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @foreach (var order in Model)
+        {
+            <tr>
+                <td>#@order.Id</td>
+
+                <td>@order.User?.Email</td>
+
+                <td>
+                    @order.CreatedAt.ToLocalTime()
+                        .ToString("dd.MM.yyyy HH:mm")
+                </td>
+
+                <td>@order.OrderItems.Count</td>
+
+                <td>
+                    @order.TotalAmount.ToString("0.00") RON
+                </td>
+
+                <td>
+                    <span class="badge
+                        @(order.Status == OrderStatus.Paid
+                            ? "bg-success"
+                            : order.Status == OrderStatus.Pending
+                                ? "bg-warning text-dark"
+                                : order.Status == OrderStatus.Cancelled
+                                    ? "bg-secondary"
+                                    : "bg-danger")">
+                        @order.Status
+                    </span>
+                </td>
+
+                <td>
+                    @(order.Payment?.Status.ToString() ?? "N/A")
+                </td>
+
+                <td>
+                    <a asp-action="OrderDetails"
+                       asp-route-id="@order.Id"
+                       class="btn btn-sm btn-outline-primary">
+                        Detalii
+                    </a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

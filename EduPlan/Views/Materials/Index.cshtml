@@ -1,0 +1,167 @@
+﻿@model IEnumerable<EduPlan.Models.Material>
+
+@{
+    ViewData["Title"] = "Materials";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Educational Materials</h1>
+        <p class="text-muted">
+            Find and explore educational materials created by our authors.
+        </p>
+    </div>
+
+    @if (User.IsInRole("Author") || User.IsInRole("Admin"))
+    {
+        <a asp-action="Create"
+           class="btn btn-primary">
+            Add material
+        </a>
+    }
+</div>
+
+<form asp-action="Index"
+      method="get"
+      class="card card-body shadow-sm mb-4">
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">Find</label>
+
+            <input type="text"
+                   name="searchTerm"
+                   value="@ViewBag.SearchTerm"
+                   class="form-control"
+                   placeholder="title, subject..." />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Materie</label>
+
+            <input type="text"
+                   name="subject"
+                   value="@ViewBag.Subject"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Nivel</label>
+
+            <input type="text"
+                   name="schoolLevel"
+                   value="@ViewBag.SchoolLevel"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Clasă</label>
+
+            <input type="text"
+                   name="className"
+                   value="@ViewBag.ClassName"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-1">
+            <label class="form-label">Min.</label>
+
+            <input type="number"
+                   name="minPrice"
+                   value="@ViewBag.MinPrice"
+                   step="0.01"
+                   min="0"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-1">
+            <label class="form-label">Max.</label>
+
+            <input type="number"
+                   name="maxPrice"
+                   value="@ViewBag.MaxPrice"
+                   step="0.01"
+                   min="0"
+                   class="form-control" />
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <button type="submit"
+                class="btn btn-primary">
+            Filter
+        </button>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Reset
+        </a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        They don't have any materials yet. Please check back later.
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var material in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card material-card h-100 shadow-sm">
+                    <div class="card-body d-flex flex-column">
+                        <span class="badge bg-primary mb-2">
+                            @material.Subject
+                        </span>
+
+                        <h2 class="h5">
+                            @material.Title
+                        </h2>
+
+                        <p class="text-muted">
+                            @material.SchoolLevel -
+                            class @material.ClassName
+                        </p>
+
+                        <p class="material-description">
+                            @material.Description
+                        </p>
+
+                        <div class="mt-auto">
+                            <p class="price">
+                                @material.Price.ToString("0.00") RON
+                            </p>
+
+                            <div class="d-flex gap-2">
+                                <a asp-action="Details"
+                                   asp-route-id="@material.Id"
+                                   class="btn btn-outline-primary">
+                                    Details
+                                </a>
+
+                                @if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    <form asp-controller="Cart"
+                                          asp-action="Add"
+                                          method="post">
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@material.Id" />
+
+                                        <button type="submit"
+                                                class="btn btn-primary">
+                                            Add
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

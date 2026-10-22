@@ -1,0 +1,147 @@
+﻿@model EduPlan.Models.Order
+
+@using EduPlan.Models.Enums
+
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Comanda #@Model.Id</h1>
+
+    <a asp-action="Orders"
+       class="btn btn-outline-secondary">
+        Back to orders
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">Order information</h2>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Client</dt>
+                    <dd class="col-sm-8">
+                        @Model.User?.Email
+                    </dd>
+
+                    <dt class="col-sm-4">Data</dt>
+                    <dd class="col-sm-8">
+                        @Model.CreatedAt.ToLocalTime()
+                            .ToString("dd.MM.yyyy HH:mm")
+                    </dd>
+
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        @Model.Status
+                    </dd>
+
+                    <dt class="col-sm-4">Total</dt>
+                    <dd class="col-sm-8">
+                        @Model.TotalAmount.ToString("0.00") RON
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+                <h2 class="h5">Ordered materials</h2>
+
+                <div class="list-group">
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <div class="list-group-item
+                                    d-flex justify-content-between">
+                            <span>
+                                @item.Material?.Title
+                            </span>
+
+                            <strong>
+                                @item.Price.ToString("0.00") RON
+                            </strong>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">Information about the payment</h2>
+
+                @if (Model.Payment is null)
+                {
+                    <p class="text-muted">
+                        It does not exist yet. The payment will be created when the user proceeds to checkout.
+                    </p>
+                }
+                else
+                {
+                    <dl>
+                        <dt>Status</dt>
+                        <dd>@Model.Payment.Status</dd>
+
+                        <dt>Sumă</dt>
+                        <dd>
+                            @Model.Payment.Amount.ToString("0.00")
+                            @Model.Payment.Currency
+                        </dd>
+
+                        <dt>Stripe Session ID</dt>
+                        <dd class="small text-break">
+                            @Model.Payment.StripeSessionId
+                        </dd>
+
+                        <dt>Payment Intent ID</dt>
+                        <dd class="small text-break">
+                            @Model.Payment.StripePaymentIntentId
+                        </dd>
+                    </dl>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm mt-4">
+            <div class="card-body">
+                <h2 class="h5">Acțiuni</h2>
+
+                @if (Model.Status == OrderStatus.Pending)
+                {
+                    <form asp-action="CancelOrder"
+                          method="post"
+                          data-confirm="Are you sure you want to cancel the order?">
+                        <input type="hidden"
+                               name="id"
+                               value="@Model.Id" />
+
+                        <button type="submit"
+                                class="btn btn-outline-danger w-100">
+                            Cancel the order
+                        </button>
+                    </form>
+                }
+
+                @if (Model.Status == OrderStatus.Paid)
+                {
+                    <form asp-action="RefundOrder"
+                          method="post"
+                          data-confirm="Are you sure you want to refund the order?">
+                        <input type="hidden"
+                               name="id"
+                               value="@Model.Id" />
+
+                        <button type="submit"
+                                class="btn btn-outline-warning w-100">
+                            Refund the order
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

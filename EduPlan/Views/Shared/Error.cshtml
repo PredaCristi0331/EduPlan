@@ -1,0 +1,27 @@
+﻿@model EduPlan.Models.ErrorViewModel
+
+@{
+    ViewData["Title"] = "Eroare";
+}
+
+<div class="text-center py-5">
+    <h1 class="text-danger">It appears that an error has occurred.</h1>
+
+    <p>
+        The request could not be processed.
+    </p>
+
+    @if (Model.ShowRequestId)
+    {
+        <p>
+            <strong>Request ID:</strong>
+            <code>@Model.RequestId</code>
+        </p>
+    }
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-primary">
+        Înapoi acasă
+    </a>
+</div>

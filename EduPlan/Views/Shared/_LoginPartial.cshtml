@@ -1,0 +1,87 @@
+﻿@using EduPlan.Models
+@using Microsoft.AspNetCore.Identity
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <li class="nav-item">
+            <a class="nav-link"
+               asp-area="Identity"
+               asp-page="/Account/Manage/Index">
+                My Account
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link"
+               asp-controller="Orders"
+               asp-action="Index">
+                My Orders
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link"
+               asp-controller="Downloads"
+               asp-action="Index">
+                My Downloads
+            </a>
+        </li>
+
+        @if (User.IsInRole("Author") ||
+             User.IsInRole("Admin"))
+        {
+            <li class="nav-item">
+                <a class="nav-link"
+                   asp-controller="Materials"
+                   asp-action="Create">
+                    Add new material
+                </a>
+            </li>
+        }
+
+        @if (User.IsInRole("Admin"))
+        {
+            <li class="nav-item">
+                <a class="nav-link"
+                   asp-controller="Admin"
+                   asp-action="Dashboard">
+                    Administration
+                </a>
+            </li>
+        }
+
+        <li class="nav-item">
+            <form asp-area="Identity"
+                  asp-page="/Account/Logout"
+                  asp-route-returnUrl="@Url.Action("Index", "Home")"
+                  method="post">
+                <button type="submit"
+                        class="btn btn-link nav-link">
+                    Disconnect
+                </button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link"
+               asp-area="Identity"
+               asp-page="/Account/Login">
+                Autenthicate
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link"
+               asp-area="Identity"
+               asp-page="/Account/Register">
+                Register
+            </a>
+        </li>
+    }
+</ul>

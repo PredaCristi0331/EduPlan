@@ -1,0 +1,195 @@
+﻿@using EduPlan.Models
+
+@{
+    ViewData["Title"] = "Dashboard Admin";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Dashboard admin</h1>
+        <p class="text-muted">
+           General vision of the application, with statistics and recent activities.
+        </p>
+    </div>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-outline-secondary">
+        See the app
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="admin-stat-card">
+            <span>Total users</span>
+            <strong>@ViewBag.UsersCount</strong>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="admin-stat-card">
+            <span>Active users</span>
+            <strong>@ViewBag.ActiveUsersCount</strong>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="admin-stat-card">
+            <span>Active materials</span>
+            <strong>@ViewBag.MaterialsCount</strong>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="admin-stat-card">
+            <span>Inactive materials</span>
+            <strong>@ViewBag.InactiveMaterialsCount</strong>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="admin-stat-card">
+            <span>Total orders</span>
+            <strong>@ViewBag.OrdersCount</strong>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="admin-stat-card">
+            <span>Paid orders</span>
+            <strong>@ViewBag.PaidOrdersCount</strong>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="admin-stat-card">
+            <span>Orders pending</span>
+            <strong>@ViewBag.PendingOrdersCount</strong>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="admin-stat-card">
+            <span>Total sales</span>
+            <strong>
+                @(((decimal)ViewBag.TotalSales).ToString("0.00")) RON
+            </strong>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-3">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h2 class="h5">Recent orders</h2>
+
+                    <a asp-action="Orders">
+                        See all
+                    </a>
+                </div>
+
+                @if (ViewBag.RecentOrders.Count == 0)
+                {
+                    <p class="text-muted">
+                        It does not exist yet. The payment will be created when the user proceeds to checkout.
+                    </p>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var order in ViewBag.RecentOrders)
+                        {
+                            <a asp-action="OrderDetails"
+                               asp-route-id="@order.Id"
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex justify-content-between">
+                                    <strong>
+                                        Order #@order.Id
+                                    </strong>
+
+                                    <span>
+                                        @order.TotalAmount.ToString("0.00")
+                                        RON
+                                    </span>
+                                </div>
+
+                                <small class="text-muted">
+                                    @order.User?.Email -
+                                    @order.Status
+                                </small>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h2 class="h5">Recent materials</h2>
+
+                    <a asp-action="Materials">
+                        See all
+                    </a>
+                </div>
+
+                @if (ViewBag.RecentMaterials.Count == 0)
+                {
+                    <p class="text-muted">
+                        It does not exist yet. The payment will be created when the user proceeds to checkout.
+                    </p>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var material in ViewBag.RecentMaterials)
+                        {
+                            <a asp-controller="Materials"
+                               asp-action="Details"
+                               asp-route-id="@material.Id"
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex justify-content-between">
+                                    <strong>
+                                        @material.Title
+                                    </strong>
+
+                                    <span>
+                                        @material.Price.ToString("0.00")
+                                        RON
+                                    </span>
+                                </div>
+
+                                <small class="text-muted">
+                                    @material.Author?.Email
+                                </small>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-actions mt-4">
+    <a asp-action="Users"
+       class="btn btn-primary">
+        Manage users
+    </a>
+
+    <a asp-action="Materials"
+       class="btn btn-primary">
+        Manage materials
+    </a>
+
+    <a asp-action="Orders"
+       class="btn btn-primary">
+        Manage orders
+    </a>
+</div>

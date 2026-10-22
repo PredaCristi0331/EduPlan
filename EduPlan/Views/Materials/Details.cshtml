@@ -1,0 +1,122 @@
+﻿@model EduPlan.Models.Material
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <span class="badge bg-primary mb-3">
+            @Model.Subject
+        </span>
+
+        <h1>@Model.Title</h1>
+
+        <p class="text-muted">
+            @Model.SchoolLevel |
+            Class @Model.ClassName |
+            @(Model.SchoolYear ?? "Unspecified academic year")
+        </p>
+
+        <hr />
+
+        <h2 class="h4">Description</h2>
+
+        <p class="description-text">
+            @Model.Description
+        </p>
+
+        <dl class="row">
+            <dt class="col-sm-4">Subject</dt>
+            <dd class="col-sm-8">@Model.Subject</dd>
+
+            <dt class="col-sm-4">Level</dt>
+            <dd class="col-sm-8">@Model.SchoolLevel</dd>
+
+            <dt class="col-sm-4">Class</dt>
+            <dd class="col-sm-8">@Model.ClassName</dd>
+
+            <dt class="col-sm-4">Semester</dt>
+            <dd class="col-sm-8">@(Model.Semester ?? "-")</dd>
+
+            <dt class="col-sm-4">Format</dt>
+            <dd class="col-sm-8">
+                @System.IO.Path.GetExtension(
+                    Model.FileName ?? string.Empty
+                ).ToUpperInvariant()
+            </dd>
+        </dl>
+
+        @if (Model.Reviews.Any())
+        {
+            <h2 class="h4 mt-5">Reviews</h2>
+
+            @foreach (var review in Model.Reviews.OrderByDescending(x => x.CreatedAt))
+            {
+                <div class="review-item border-bottom py-3">
+                    <div class="text-warning">
+                        @review.Rating / 5
+                    </div>
+
+                    <p class="mb-1">
+                        @review.Comment
+                    </p>
+
+                    <small class="text-muted">
+                        @review.CreatedAt.ToLocalTime()
+                        .ToString("dd.MM.yyyy")
+                    </small>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm purchase-card">
+            <div class="card-body">
+                <h2 class="h4"> Buy the material</h2>
+
+                <p class="display-6 fw-bold">
+                    @Model.Price.ToString("0.00") RON
+                </p>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="Cart"
+                          asp-action="Add"
+                          method="post">
+                        <input type="hidden"
+                               name="id"
+                               value="@Model.Id" />
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            Add to cart
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-area="Identity"
+                       asp-page="/Account/Login"
+                       asp-route-returnUrl="@Context.Request.Path"
+                       class="btn btn-primary w-100">
+                        Authentificate to buy
+                    </a>
+                }
+
+                @if (User.IsInRole("Author") &&
+                     Model.AuthorId == User.FindFirst(
+                         System.Security.Claims.ClaimTypes.NameIdentifier
+                     )?.Value)
+                {
+                    <a asp-action="Edit"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-outline-secondary w-100 mt-2">
+                        Edit
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

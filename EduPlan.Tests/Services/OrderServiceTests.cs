@@ -1,0 +1,185 @@
+﻿using EduPlan.Tests.Helpers;
+
+namespace EduPlan.Tests.Services;
+
+public class OrderServiceTests
+{
+    [Fact]
+    public async Task CreatePendingOrderAsync_ShouldCreateOrderWithItems()
+    {
+        await using var factory = new TestDbFactory();
+
+        var user = new ApplicationUser
+        {
+            Id = "user-1",
+            UserName = "user@test.ro",
+            Email = "user@test.ro",
+            FullName = "Utilizator Test",
+            Role = Role.User,
+            IsActive = true
+        };
+
+        var firstMaterial = new Material
+        {
+            Title = "Material 1",
+            Description = "Descriere 1",
+            Subject = "Matematică",
+            SchoolLevel = "Gimnaziu",
+            ClassName = "V",
+            Price = 10m,
+            AuthorId = "author-1",
+            IsActive = true
+        };
+
+        var secondMaterial = new Material
+        {
+            Title = "Material 2",
+            Description = "Descriere 2",
+            Subject = "Română",
+            SchoolLevel = "Gimnaziu",
+            ClassName = "V",
+            Price = 15m,
+            AuthorId = "author-1",
+            IsActive = true
+        };
+
+        factory.Context.Users.Add(user);
+        factory.Context.Materials.AddRange(
+            firstMaterial,
+            secondMaterial);
+
+        await factory.Context.SaveChangesAsync();
+
+        var service = new OrderService(
+            factory.Context);
+
+        var order = await service.CreatePendingOrderAsync(
+            user.Id,
+            new[]
+            {
+                firstMaterial.Id,
+                secondMaterial.Id
+            });
+
+        order.Should().NotBeNull();
+        order!.Status.Should().Be(OrderStatus.Pending);
+        order.TotalAmount.Should().Be(25m);
+        order.OrderItems.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task CreatePendingOrderAsync_ShouldIgnoreAlreadyPaidMaterial()
+    {
+        await using var factory = new TestDbFactory();
+
+        var user = new ApplicationUser
+        {
+            Id = "user-1",
+            UserName = "user@test.ro",
+            Email = "user@test.ro",
+            FullName = "Utilizator Test",
+            Role = Role.User,
+            IsActive = true
+        };
+
+        var material = new Material
+        {
+            Title = "Material cumpărat",
+            Description = "Descriere",
+            Subject = "Matematică",
+            SchoolLevel = "Gimnaziu",
+            ClassName = "V",
+            Price = 20m,
+            AuthorId = "author-1",
+            IsActive = true
+        };
+
+        var paidOrder = new Order
+        {
+            UserId = user.Id,
+            Status = OrderStatus.Paid,
+            TotalAmount = material.Price,
+            PaidAt = DateTime.UtcNow,
+            OrderItems = new List<OrderItem>
+            {
+                new()
+                {
+                    Material = material,
+                    Price = material.Price
+                }
+            }
+        };
+
+        factory.Context.Users.Add(user);
+        factory.Context.Orders.Add(paidOrder);
+
+        await factory.Context.SaveChangesAsync();
+
+        var service = new OrderService(
+            factory.Context);
+
+        var result = await service.CreatePendingOrderAsync(
+            user.Id,
+            new[] { material.Id });
+
+        result.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task UserOwnsMaterialAsync_ShouldReturnTrueForPaidOrder()
+    {
+        await using var factory = new TestDbFactory();
+
+        var user = new ApplicationUser
+        {
+            Id = "user-1",
+            UserName = "user@test.ro",
+            Email = "user@test.ro",
+            FullName = "Utilizator Test",
+            Role = Role.User,
+            IsActive = true
+        };
+
+        var material = new Material
+        {
+            Title = "Material cumpărat",
+            Description = "Descriere",
+            Subject = "Matematică",
+            SchoolLevel = "Gimnaziu",
+            ClassName = "V",
+            Price = 20m,
+            AuthorId = "author-1",
+            IsActive = true
+        };
+
+        var order = new Order
+        {
+            UserId = user.Id,
+            Status = OrderStatus.Paid,
+            TotalAmount = 20m,
+            OrderItems = new List<OrderItem>
+            {
+                new()
+                {
+                    Material = material,
+                    Price = 20m
+                }
+            }
+        };
+
+        factory.Context.Users.Add(user);
+        factory.Context.Orders.Add(order);
+
+        await factory.Context.SaveChangesAsync();
+
+        var service = new OrderService(
+            factory.Context);
+
+        var ownsMaterial =
+            await service.UserOwnsMaterialAsync(
+                user.Id,
+                material.Id);
+
+        ownsMaterial.Should().BeTrue();
+    }
+}

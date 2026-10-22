@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="EduPlan.Tests/EduPlan.Tests.csproj" Id="1f15e502-7f22-4f97-9a81-ec1f1d793e9b" />
+  <Project Path="EduPlan/EduPlan.csproj" />
+</Solution>

@@ -1,0 +1,18 @@
+﻿.cart-summary {
+    max-width: 500px;
+    margin-left: auto;
+}
+
+.cart-table {
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .06);
+}
+
+.cart-empty {
+    padding: 50px 20px;
+    text-align: center;
+    background: #ffffff;
+    border-radius: 14px;
+}

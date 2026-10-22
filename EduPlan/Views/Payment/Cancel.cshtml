@@ -1,0 +1,20 @@
+﻿@model EduPlan.Models.Order
+
+@{
+    ViewData["Title"] = "Plată anulată";
+}
+
+<div class="payment-result cancel-result">
+    <h1>The payment has been cancelled</h1>
+
+    <p>
+       Order #@Model.Id has been cancelled.
+    </p>
+
+    <a asp-controller="Orders"
+       asp-action="Details"
+       asp-route-id="@Model.Id"
+       class="btn btn-primary">
+        Înapoi la comandă
+    </a>
+</div>

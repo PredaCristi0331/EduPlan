@@ -1,0 +1,133 @@
+﻿@model IEnumerable<EduPlan.Models.ApplicationUser>
+
+@using System.Collections.Generic
+
+@{
+    ViewData["Title"] = "Manage Users";
+
+    var userRoles =
+        ViewBag.UserRoles as Dictionary<string, IList<string>>
+        ?? new Dictionary<string, IList<string>>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Manage Users</h1>
+        <p class="text-muted">
+            Activate or deactivate users and manage their roles.
+        </p>
+    </div>
+
+    <a asp-action="Dashboard"
+       class="btn btn-outline-secondary">
+        Dashboard
+    </a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Created at</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @foreach (var user in Model)
+        {
+            var roles = userRoles.ContainsKey(user.Id)
+                ? userRoles[user.Id]
+                : new List<string>();
+
+            <tr>
+                <td>@user.FullName</td>
+                <td>@user.Email</td>
+
+                <td>
+                    @if (roles.Count == 0)
+                    {
+                        <span class="badge bg-secondary">
+                            No role
+                        </span>
+                    }
+                    else
+                    {
+                        @foreach (var role in roles)
+                        {
+                            <span class="badge bg-primary me-1">
+                                @role
+                            </span>
+                        }
+                    }
+                </td>
+
+                <td>
+                    @if (user.IsActive)
+                    {
+                        <span class="badge bg-success">
+                            Active
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">
+                            Inactive
+                        </span>
+                    }
+                </td>
+
+                <td>
+                    @user.CreatedAt.ToLocalTime()
+                        .ToString("dd.MM.yyyy")
+                </td>
+
+                <td>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <form asp-action="ToggleUser"
+                              method="post">
+                            <input type="hidden"
+                                   name="id"
+                                   value="@user.Id" />
+
+                            <button type="submit"
+                                    class="btn btn-sm
+                                           @(user.IsActive
+                                               ? "btn-outline-danger"
+                                               : "btn-outline-success")">
+                                @(user.IsActive
+                                    ? " Deactivate"
+                                    : "Activate")
+                            </button>
+                        </form>
+
+                        <form asp-action="ChangeRole"
+                              method="post"
+                              class="d-flex gap-1">
+                            <input type="hidden"
+                                   name="id"
+                                   value="@user.Id" />
+
+                            <select name="role"
+                                    class="form-select form-select-sm">
+                                <option value="User">User</option>
+                                <option value="Author">Author</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-primary">
+                                Save role
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

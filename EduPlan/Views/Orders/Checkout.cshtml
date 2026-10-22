@@ -1,0 +1,67 @@
+﻿@model EduPlan.ViewModels.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<h1>Verify order</h1>
+
+<div class="row g-4 mt-2">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                @foreach (var material in Model.Materials)
+                {
+                    <div class="d-flex justify-content-between
+                        border-bottom py-3">
+                        <div>
+                            <h2 class="h5">@material.Title</h2>
+
+                            <small class="text-muted">
+                                @material.Subject -
+                                Class @material.ClassName
+                            </small>
+                        </div>
+
+                        <strong>
+                            @material.Price.ToString("0.00") RON
+                        </strong>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h4">Summary</h2>
+
+                <p>
+                    Materials:
+                    <strong>@Model.NumberOfMaterials</strong>
+                </p>
+
+                <p class="fs-4">
+                    Total:
+                    <strong>@Model.Total.ToString("0.00") RON</strong>
+                </p>
+
+                <form asp-controller="Orders"
+                      asp-action="CheckoutUser"
+                      method="post">
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        Continue to checkout
+                    </button>
+                </form>
+
+                <a asp-controller="Cart"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary w-100 mt-2">
+                    Back to cart
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

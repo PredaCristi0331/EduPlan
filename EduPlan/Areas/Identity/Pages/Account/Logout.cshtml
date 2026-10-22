@@ -1,0 +1,20 @@
+﻿@page
+@model EduPlan.Areas.Identity.Pages.Account.LogoutModel
+
+@{
+    ViewData["Title"] = "Disconnected";
+}
+
+<div class="text-center py-5">
+    <h1>You have been disconnected</h1>
+
+    <p class="text-muted">
+        You have successfully signed out of your account.
+    </p>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-primary">
+        Back to home
+    </a>
+</div>

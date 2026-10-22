@@ -1,0 +1,37 @@
+﻿@model EduPlan.Models.Order
+
+@{
+    ViewData["Title"] = "Plată finalizată";
+}
+
+<div class="payment-result success-result">
+    @if (Model.Status == EduPlan.Models.Enums.OrderStatus.Paid)
+    {
+        <h1>The purchase is complete</h1>
+
+        <p>
+            Order #@Model.Id is paid.
+        </p>
+
+        <a asp-controller="Downloads"
+           asp-action="Index"
+           class="btn btn-success">
+            See downloadable materials
+        </a>
+    }
+    else
+    {
+        <h1>The purchase is in progress</h1>
+
+        <p>
+            Stripe payment is in progress for order #@Model.Id. You will receive an email confirmation once the payment is completed.
+        </p>
+
+        <a asp-controller="Orders"
+           asp-action="Details"
+           asp-route-id="@Model.Id"
+           class="btn btn-primary">
+            Vezi comanda
+        </a>
+    }
+</div>

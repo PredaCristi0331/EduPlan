@@ -1,0 +1,154 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<section id="eduPlanCarousel"
+         class="carousel slide home-carousel mb-5"
+         data-bs-ride="carousel">
+
+    <div class="carousel-indicators">
+        <button type="button"
+                data-bs-target="#eduPlanCarousel"
+                data-bs-slide-to="0"
+                class="active"
+                aria-current="true"
+                aria-label="Slide 1">
+        </button>
+
+        <button type="button"
+                data-bs-target="#eduPlanCarousel"
+                data-bs-slide-to="1"
+                aria-label="Slide 2">
+        </button>
+
+        <button type="button"
+                data-bs-target="#eduPlanCarousel"
+                data-bs-slide-to="2"
+                aria-label="Slide 3">
+        </button>
+    </div>
+
+    <div class="carousel-inner rounded-4 shadow">
+        <div class="carousel-item active">
+            <img src="~/images/education-1.jpg"
+                 class="d-block w-100 carousel-image"
+                 alt="Educational materials" />
+
+            <div class="carousel-caption d-none d-md-block">
+                <h2>Teaching materials for every classroom</h2>
+                <p>
+                    Find organized and verified educational resources.
+                </p>
+            </div>
+        </div>
+
+        <div class="carousel-item">
+            <img src="~/images/education-2.jpg"
+                 class="d-block w-100 carousel-image"
+                 alt="Teacher preparing a lesson" />
+
+            <div class="carousel-caption d-none d-md-block">
+                <h2>Plan your lessons efficiently</h2>
+                <p>
+                    Save time with ready-to-use schedules.
+                </p>
+            </div>
+        </div>
+
+        <div class="carousel-item">
+            <img src="~/images/education-3.jpg"
+                 class="d-block w-100 carousel-image"
+                 alt="Digital learning resources" />
+
+            <div class="carousel-caption d-none d-md-block">
+                <h2>Download resources instantly</h2>
+                <p>
+                    Access your purchased materials immediately.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <button class="carousel-control-prev"
+            type="button"
+            data-bs-target="#eduPlanCarousel"
+            data-bs-slide="prev"
+            aria-label="Previous slide">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+
+    <button class="carousel-control-next"
+            type="button"
+            data-bs-target="#eduPlanCarousel"
+            data-bs-slide="next"
+            aria-label="Next slide">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</section>
+
+<section class="hero-section">
+    <div class="hero-content">
+        <p class="hero-label">
+            Educational platform
+        </p>
+
+        <h1>
+            Educational schedules management
+        </h1>
+
+        <p class="hero-description">
+            Find the best teaching schedules for your classes,
+            verified by our team and available for immediate
+            download after purchase.
+        </p>
+
+        <div class="hero-actions">
+            <a asp-controller="Materials"
+               asp-action="Index"
+               class="btn btn-primary btn-lg">
+                See materials
+            </a>
+
+            <a asp-controller="Home"
+               asp-action="About"
+               class="btn btn-outline-primary btn-lg">
+                Learn more about us
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4 mt-5">
+    <div class="col-md-4">
+        <div class="feature-card">
+            <h2>Verified materials</h2>
+
+            <p>
+                Schedules are verified by our team to ensure
+                quality and relevance for teachers.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="feature-card">
+            <h2>Online payment</h2>
+
+            <p>
+                Buy schedules online using a card or bank
+                transfer with secure payment processing.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="feature-card">
+            <h2>Instant download</h2>
+
+            <p>
+                Download schedules immediately after purchase,
+                without waiting for delivery by mail.
+            </p>
+        </div>
+    </div>
+</section>
