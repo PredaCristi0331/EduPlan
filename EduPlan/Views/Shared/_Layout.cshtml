@@ -194,5 +194,10 @@
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)
+    <meta name="robots"
+          content="index, follow" />
+
+    <link rel="canonical"
+          href="@($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}")" />
 </body>
 </html>

@@ -74,7 +74,7 @@ public class OrdersController : Controller
         if (materialIds.Count == 0)
         {
             TempData["ErrorMessage"] =
-                "Coșul de cumpărături este gol.";
+                "Cart is empty.";
 
             return RedirectToAction(
                 "Index",
@@ -97,7 +97,7 @@ public class OrdersController : Controller
         if (materials.Count == 0)
         {
             TempData["ErrorMessage"] =
-                "Materialele din coș nu mai sunt disponibile.";
+                "The materials in the cart are no longer available.";
 
             return RedirectToAction(
                 "Index",
@@ -127,7 +127,7 @@ public class OrdersController : Controller
         if (materialIds.Count == 0)
         {
             TempData["ErrorMessage"] =
-                "Coșul de cumpărături este gol.";
+                "Cart is empty.";
 
             return RedirectToAction(
                 "Index",
@@ -140,9 +140,9 @@ public class OrdersController : Controller
         if (order is null)
         {
             TempData["ErrorMessage"] =
-                "Comanda nu a putut fi creată. " +
-                "Verifică dacă materialele sunt disponibile " +
-                "sau dacă nu au fost deja cumpărate.";
+                "The order could not be created. " +
+                "Check if the materials are available " +
+                "or if they have already been purchased.";
 
             return RedirectToAction(
                 "Index",
@@ -162,7 +162,7 @@ public class OrdersController : Controller
                 userId);
 
             TempData["ErrorMessage"] =
-                "Plata nu a putut fi inițializată.";
+                "The payment could not be initialized.";
 
             return RedirectToAction(nameof(Index));
         }
@@ -196,12 +196,12 @@ public class OrdersController : Controller
         if (!cancelled)
         {
             TempData["ErrorMessage"] =
-                "Comanda nu poate fi anulată.";
+                "The order could not be cancelled.";
         }
         else
         {
             TempData["SuccessMessage"] =
-                "Comanda a fost anulată.";
+                "The order has been cancelled.";
         }
 
         return RedirectToAction(nameof(Index));
