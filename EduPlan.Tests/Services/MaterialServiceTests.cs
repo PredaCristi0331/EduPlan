@@ -59,6 +59,16 @@ public class MaterialServiceTests
     {
         await using var factory = new TestDbFactory();
 
+        factory.Context.Users.Add(new ApplicationUser
+        {
+            Id = "author-1",
+            UserName = "author@test.ro",
+            Email = "author@test.ro",
+            FullName = "Autor Test",
+            Role = Role.Author,
+            IsActive = true
+        });
+
         factory.Context.Materials.AddRange(
             new Material
             {
@@ -116,6 +126,16 @@ public class MaterialServiceTests
     public async Task DeactivateAsync_ShouldSetIsActiveToFalse()
     {
         await using var factory = new TestDbFactory();
+
+        factory.Context.Users.Add(new ApplicationUser
+        {
+            Id = "author-1",
+            UserName = "author@test.ro",
+            Email = "author@test.ro",
+            FullName = "Autor Test",
+            Role = Role.Author,
+            IsActive = true
+        });
 
         var material = new Material
         {

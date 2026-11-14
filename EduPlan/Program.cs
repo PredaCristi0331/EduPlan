@@ -186,6 +186,12 @@ app.Use(async (context, next) =>
     context.Response.Headers["Permissions-Policy"] =
         "camera=(), microphone=(), geolocation=()";
 
+    context.Response.Headers["Cross-Origin-Opener-Policy"] =
+        "same-origin";
+
+    context.Response.Headers["Cross-Origin-Resource-Policy"] =
+        "same-origin";
+
     context.Response.Headers["Content-Security-Policy"] =
         "default-src 'self'; " +
         "base-uri 'self'; " +

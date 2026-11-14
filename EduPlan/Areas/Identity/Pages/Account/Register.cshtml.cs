@@ -29,6 +29,8 @@ public class RegisterModel : PageModel
     public IList<AuthenticationScheme> ExternalLogins { get; set; }
         = new List<AuthenticationScheme>();
 
+    public string CaptchaQuestion { get; private set; } = string.Empty;
+
     public class InputModel
     {
         [Required(ErrorMessage = "Complete name is required.")]
@@ -57,10 +59,17 @@ public class RegisterModel : PageModel
             "Password",
             ErrorMessage = "Passwords do not match.")]
         public string ConfirmPassword { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Captcha answer is required.")]
+        [Range(0, 18, ErrorMessage = "Captcha answer is invalid.")]
+        [Display(Name = "Captcha answer")]
+        public int? CaptchaAnswer { get; set; }
     }
 
     public async Task OnGetAsync(string? returnUrl = null)
     {
+        CreateCaptchaChallenge();
+
         ReturnUrl = returnUrl ??
                     Url.Content("~/");
 
@@ -81,10 +90,29 @@ public class RegisterModel : PageModel
                 .GetExternalAuthenticationSchemesAsync())
             .ToList();
 
+        CaptchaQuestion = HttpContext.Session.GetString(
+            "EduPlan:RegisterCaptchaQuestion") ?? string.Empty;
+
         if (!ModelState.IsValid)
         {
             return Page();
         }
+
+        var expectedAnswer = HttpContext.Session.GetInt32(
+            "EduPlan:RegisterCaptchaAnswer");
+
+        if (expectedAnswer is null ||
+            Input.CaptchaAnswer != expectedAnswer)
+        {
+            ModelState.AddModelError(
+                nameof(Input.CaptchaAnswer),
+                "Captcha answer is incorrect.");
+            CreateCaptchaChallenge();
+            return Page();
+        }
+
+        HttpContext.Session.Remove("EduPlan:RegisterCaptchaAnswer");
+        HttpContext.Session.Remove("EduPlan:RegisterCaptchaQuestion");
 
         var user = new ApplicationUser
         {
@@ -134,5 +162,22 @@ public class RegisterModel : PageModel
             isPersistent: false);
 
         return LocalRedirect(ReturnUrl);
+    }
+
+    private void CreateCaptchaChallenge()
+    {
+        var firstNumber = Random.Shared.Next(1, 10);
+        var secondNumber = Random.Shared.Next(1, 10);
+
+        CaptchaQuestion =
+            $"{firstNumber} + {secondNumber} = ?";
+
+        HttpContext.Session.SetInt32(
+            "EduPlan:RegisterCaptchaAnswer",
+            firstNumber + secondNumber);
+
+        HttpContext.Session.SetString(
+            "EduPlan:RegisterCaptchaQuestion",
+            CaptchaQuestion);
     }
 }

@@ -64,6 +64,22 @@
         </span>
     </div>
 
+    <div class="mb-3">
+        <label asp-for="Input.CaptchaAnswer"
+               class="form-label">
+            Verify: @Model.CaptchaQuestion
+        </label>
+
+        <input asp-for="Input.CaptchaAnswer"
+               class="form-control"
+               inputmode="numeric"
+               autocomplete="off" />
+
+        <span asp-validation-for="Input.CaptchaAnswer"
+              class="text-danger">
+        </span>
+    </div>
+
     <button type="submit"
             class="btn btn-primary">
        Create account

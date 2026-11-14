@@ -63,7 +63,7 @@ Verifică următoarele:
 3. Un utilizator nu poate modifica materialul altui autor.
 4. Un utilizator nu poate descărca un material necumpărat.
 5. Un fișier `.exe` este respins.
-6. Un fișier mai mare de 10 MB este respins.
+6. Un fișier mai mare de 12 MB este respins.
 7. O cale `../../appsettings.json` este respinsă.
 8. Un webhook fără `Stripe-Signature` este respins.
 9. Un webhook cu semnătură invalidă este respins.

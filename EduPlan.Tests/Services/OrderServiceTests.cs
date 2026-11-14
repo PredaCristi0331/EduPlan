@@ -19,6 +19,16 @@ public class OrderServiceTests
             IsActive = true
         };
 
+        var author = new ApplicationUser
+        {
+            Id = "author-1",
+            UserName = "author@test.ro",
+            Email = "author@test.ro",
+            FullName = "Autor Test",
+            Role = Role.Author,
+            IsActive = true
+        };
+
         var firstMaterial = new Material
         {
             Title = "Material 1",
@@ -43,7 +53,7 @@ public class OrderServiceTests
             IsActive = true
         };
 
-        factory.Context.Users.Add(user);
+        factory.Context.Users.AddRange(user, author);
         factory.Context.Materials.AddRange(
             firstMaterial,
             secondMaterial);
@@ -82,6 +92,16 @@ public class OrderServiceTests
             IsActive = true
         };
 
+        var author = new ApplicationUser
+        {
+            Id = "author-1",
+            UserName = "author@test.ro",
+            Email = "author@test.ro",
+            FullName = "Autor Test",
+            Role = Role.Author,
+            IsActive = true
+        };
+
         var material = new Material
         {
             Title = "Material cumpărat",
@@ -110,7 +130,7 @@ public class OrderServiceTests
             }
         };
 
-        factory.Context.Users.Add(user);
+        factory.Context.Users.AddRange(user, author);
         factory.Context.Orders.Add(paidOrder);
 
         await factory.Context.SaveChangesAsync();
@@ -137,6 +157,16 @@ public class OrderServiceTests
             Email = "user@test.ro",
             FullName = "Utilizator Test",
             Role = Role.User,
+            IsActive = true
+        };
+
+        var author = new ApplicationUser
+        {
+            Id = "author-1",
+            UserName = "author@test.ro",
+            Email = "author@test.ro",
+            FullName = "Autor Test",
+            Role = Role.Author,
             IsActive = true
         };
 
@@ -167,7 +197,7 @@ public class OrderServiceTests
             }
         };
 
-        factory.Context.Users.Add(user);
+        factory.Context.Users.AddRange(user, author);
         factory.Context.Orders.Add(order);
 
         await factory.Context.SaveChangesAsync();

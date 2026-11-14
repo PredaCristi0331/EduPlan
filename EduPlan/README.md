@@ -18,7 +18,7 @@ Aplicația permite:
 ## Tehnologii
 
 - ASP.NET Core MVC
-- .NET 8
+- .NET 10
 - Entity Framework Core
 - PostgreSQL
 - Npgsql
@@ -46,7 +46,7 @@ Creează baza de date:
 CREATE DATABASE edu_plan;
 ```
 
-Configurează `appsettings.json`:
+Configurează `appsettings.json` sau, recomandat, User Secrets:
 
 ```json
 {
@@ -57,6 +57,13 @@ Configurează `appsettings.json`:
 ```
 
 Nu publica parola PostgreSQL în repository.
+
+Pentru dezvoltare poți folosi:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=edu_plan;Username=postgres;Password=parola_ta"
+dotnet user-secrets set "SeedAdmin:Password" "o-parola-puternica"
+```
 
 ## Configurare Stripe
 
@@ -99,7 +106,7 @@ Administratorul este creat de `DbInitializer` pe baza configurației:
 ```json
 "SeedAdmin": {
   "Email": "admin@eduplan.ro",
-  "Password": "Admin123!",
+  "Password": "CHANGE_ME",
   "FullName": "Administrator EduPlan"
 }
 ```
