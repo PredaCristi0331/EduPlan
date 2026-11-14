@@ -4,6 +4,9 @@
 
 @{
     ViewData["Title"] = $"Order #{Model.Id}";
+    var latestPayment = Model.PaymentHistory
+        .OrderByDescending(history => history.CreatedAt)
+        .FirstOrDefault();
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -88,8 +91,8 @@
 
                         <dt>Sumă</dt>
                         <dd>
-                            @Model.Payment.Amount.ToString("0.00")
-                            @Model.Payment.Currency
+                            @(latestPayment?.Amount.ToString("0.00") ?? "-")
+                            @(latestPayment?.Currency ?? Model.Payment.Currency)
                         </dd>
 
                         <dt>Stripe Session ID</dt>
@@ -105,6 +108,46 @@
                 }
             </div>
         </div>
+
+        @if (Model.PaymentHistory.Count > 0)
+        {
+            <div class="card shadow-sm mt-4">
+                <div class="card-body">
+                    <h2 class="h5">Payment history</h2>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Event</th>
+                                    <th>Status</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var entry in Model.PaymentHistory
+                                    .OrderByDescending(history => history.CreatedAt))
+                                {
+                                    <tr>
+                                        <td>
+                                            @entry.CreatedAt.ToLocalTime()
+                                                .ToString("dd.MM.yyyy HH:mm")
+                                        </td>
+                                        <td>@entry.EventType</td>
+                                        <td>@entry.Status</td>
+                                        <td>
+                                            @entry.Amount.ToString("0.00")
+                                            @entry.Currency
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
 
         <div class="card shadow-sm mt-4">
             <div class="card-body">

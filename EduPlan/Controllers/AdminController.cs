@@ -65,9 +65,10 @@ public class AdminController : Controller
         ViewBag.PendingOrdersCount = await _context.Orders
             .CountAsync(order => order.Status == OrderStatus.Pending);
 
-        ViewBag.TotalSales = await _context.Orders
-            .Where(order => order.Status == OrderStatus.Paid)
-            .SumAsync(order => (decimal?)order.TotalAmount) ?? 0m;
+        ViewBag.TotalSales = await _context.OrderItems
+            .Where(item => item.Order != null &&
+                           item.Order.Status == OrderStatus.Paid)
+            .SumAsync(item => (decimal?)item.Price) ?? 0m;
 
         ViewBag.RecentOrders = await _context.Orders
             .AsNoTracking()
@@ -371,6 +372,7 @@ public class AdminController : Controller
             .Include(order => order.OrderItems)
                 .ThenInclude(item => item.Material)
             .Include(order => order.Payment)
+            .Include(order => order.PaymentHistory)
             .AsQueryable();
 
         if (status.HasValue)
@@ -399,6 +401,7 @@ public class AdminController : Controller
             .Include(item => item.OrderItems)
                 .ThenInclude(item => item.Material)
             .Include(item => item.Payment)
+            .Include(item => item.PaymentHistory)
             .FirstOrDefaultAsync(item => item.Id == id);
 
         if (order is null)
@@ -437,6 +440,17 @@ public class AdminController : Controller
         if (order.Payment is not null)
         {
             order.Payment.Status = PaymentStatus.Failed;
+
+            order.Payment.History.Add(new PaymentHistory
+            {
+                OrderId = order.Id,
+                PaymentId = order.Payment.Id,
+                Amount = order.OrderItems.Sum(item => item.Price),
+                Currency = order.Payment.Currency,
+                Status = PaymentStatus.Failed,
+                EventType = "cancelled",
+                CreatedAt = DateTime.UtcNow
+            });
         }
 
         await _context.SaveChangesAsync();

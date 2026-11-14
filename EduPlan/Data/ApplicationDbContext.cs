@@ -21,6 +21,9 @@ public class ApplicationDbContext
 
     public DbSet<Payment> Payments => Set<Payment>();
 
+    public DbSet<PaymentHistory> PaymentHistories =>
+        Set<PaymentHistory>();
+
     public DbSet<Review> Reviews => Set<Review>();
 
     protected override void OnModelCreating(
@@ -123,10 +126,6 @@ public class ApplicationDbContext
     {
         builder.Entity<Order>(entity =>
         {
-            entity.Property(order => order.TotalAmount)
-                .HasColumnType("numeric(18,2)")
-                .IsRequired();
-
             entity.Property(order => order.Status)
                 .HasConversion<string>()
                 .HasMaxLength(20)
@@ -176,10 +175,6 @@ public class ApplicationDbContext
     {
         builder.Entity<Payment>(entity =>
         {
-            entity.Property(payment => payment.Amount)
-                .HasColumnType("numeric(18,2)")
-                .IsRequired();
-
             entity.Property(payment => payment.Currency)
                 .HasMaxLength(3)
                 .IsRequired();
@@ -209,6 +204,51 @@ public class ApplicationDbContext
             entity.HasIndex(payment => payment.StripeSessionId)
                 .IsUnique()
                 .HasFilter("\"StripeSessionId\" IS NOT NULL");
+        });
+
+        builder.Entity<PaymentHistory>(entity =>
+        {
+            entity.Property(history => history.Amount)
+                .HasColumnType("numeric(18,2)")
+                .IsRequired();
+
+            entity.Property(history => history.Currency)
+                .HasMaxLength(3)
+                .IsRequired();
+
+            entity.Property(history => history.Status)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .IsRequired();
+
+            entity.Property(history => history.EventType)
+                .HasMaxLength(30)
+                .IsRequired();
+
+            entity.Property(history => history.StripeSessionId)
+                .HasMaxLength(200);
+
+            entity.Property(history => history.StripePaymentIntentId)
+                .HasMaxLength(200);
+
+            entity.Property(history => history.CreatedAt)
+                .HasColumnType("timestamp with time zone");
+
+            entity.Property(history => history.PaidAt)
+                .HasColumnType("timestamp with time zone");
+
+            entity.HasOne(history => history.Order)
+                .WithMany(order => order.PaymentHistory)
+                .HasForeignKey(history => history.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(history => history.Payment)
+                .WithMany(payment => payment.History)
+                .HasForeignKey(history => history.PaymentId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasIndex(history => history.OrderId);
+            entity.HasIndex(history => history.PaymentId);
         });
     }
 

@@ -66,13 +66,24 @@ public class PaymentService : IPaymentService
         var payment = new Payment
         {
             OrderId = orderId,
-            Amount = amount,
             Currency = currency.ToUpperInvariant(),
             Status = PaymentStatus.Pending,
             CreatedAt = DateTime.UtcNow
         };
 
         _context.Payments.Add(payment);
+        await _context.SaveChangesAsync();
+
+        _context.PaymentHistories.Add(new PaymentHistory
+        {
+            OrderId = orderId,
+            Payment = payment,
+            Amount = amount,
+            Currency = currency.ToUpperInvariant(),
+            Status = PaymentStatus.Pending,
+            EventType = "created",
+            CreatedAt = DateTime.UtcNow
+        });
 
         await _context.SaveChangesAsync();
 
@@ -85,6 +96,7 @@ public class PaymentService : IPaymentService
         return await _context.Payments
             .AsNoTracking()
             .Include(payment => payment.Order)
+            .Include(payment => payment.History)
             .FirstOrDefaultAsync(payment =>
                 payment.OrderId == orderId);
     }
@@ -115,13 +127,30 @@ public class PaymentService : IPaymentService
             payment = new Payment
             {
                 OrderId = order.Id,
-                Amount = order.TotalAmount,
                 Currency = GetCurrency(),
                 Status = PaymentStatus.Pending,
                 CreatedAt = DateTime.UtcNow
             };
 
             _context.Payments.Add(payment);
+
+            await _context.SaveChangesAsync();
+        }
+
+        if (!await _context.PaymentHistories.AnyAsync(history =>
+                history.PaymentId == payment.Id &&
+                history.Status == PaymentStatus.Pending))
+        {
+            _context.PaymentHistories.Add(new PaymentHistory
+            {
+                OrderId = order.Id,
+                PaymentId = payment.Id,
+                Amount = order.OrderItems.Sum(item => item.Price),
+                Currency = GetCurrency(),
+                Status = PaymentStatus.Pending,
+                EventType = "checkout_created",
+                CreatedAt = DateTime.UtcNow
+            });
 
             await _context.SaveChangesAsync();
         }
@@ -252,6 +281,22 @@ public class PaymentService : IPaymentService
             order.Status = OrderStatus.Paid;
             order.PaidAt = DateTime.UtcNow;
 
+            _context.PaymentHistories.Add(new PaymentHistory
+            {
+                OrderId = order.Id,
+                PaymentId = payment.Id,
+                Amount = await _context.OrderItems
+                    .Where(item => item.OrderId == order.Id)
+                    .SumAsync(item => item.Price),
+                Currency = payment.Currency,
+                Status = PaymentStatus.Paid,
+                EventType = "paid",
+                StripeSessionId = stripeSessionId,
+                StripePaymentIntentId = stripePaymentIntentId,
+                CreatedAt = DateTime.UtcNow,
+                PaidAt = DateTime.UtcNow
+            });
+
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
@@ -287,6 +332,19 @@ public class PaymentService : IPaymentService
 
         payment.Status = PaymentStatus.Failed;
         order.Status = OrderStatus.Failed;
+
+        _context.PaymentHistories.Add(new PaymentHistory
+        {
+            OrderId = order.Id,
+            PaymentId = payment.Id,
+            Amount = await _context.OrderItems
+                .Where(item => item.OrderId == order.Id)
+                .SumAsync(item => item.Price),
+            Currency = payment.Currency,
+            Status = PaymentStatus.Failed,
+            EventType = "failed",
+            CreatedAt = DateTime.UtcNow
+        });
 
         await _context.SaveChangesAsync();
 
@@ -336,6 +394,21 @@ public class PaymentService : IPaymentService
 
         payment.Status = PaymentStatus.Refunded;
         order.Status = OrderStatus.Cancelled;
+
+        _context.PaymentHistories.Add(new PaymentHistory
+        {
+            OrderId = order.Id,
+            PaymentId = payment.Id,
+            Amount = await _context.OrderItems
+                .Where(item => item.OrderId == order.Id)
+                .SumAsync(item => item.Price),
+            Currency = payment.Currency,
+            Status = PaymentStatus.Refunded,
+            EventType = "refunded",
+            StripePaymentIntentId =
+                payment.StripePaymentIntentId,
+            CreatedAt = DateTime.UtcNow
+        });
 
         await _context.SaveChangesAsync();
 

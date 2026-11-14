@@ -68,9 +68,7 @@ public class OrderService : IOrderService
             {
                 UserId = userId,
                 Status = OrderStatus.Pending,
-                CreatedAt = DateTime.UtcNow,
-                TotalAmount = materialsToOrder
-                    .Sum(material => material.Price)
+                CreatedAt = DateTime.UtcNow
             };
 
             foreach (var material in materialsToOrder)
@@ -103,6 +101,7 @@ public class OrderService : IOrderService
             .Include(order => order.OrderItems)
                 .ThenInclude(item => item.Material)
             .Include(order => order.Payment)
+            .Include(order => order.PaymentHistory)
             .Where(order => order.UserId == userId)
             .OrderByDescending(order => order.CreatedAt)
             .ToListAsync();
@@ -117,6 +116,7 @@ public class OrderService : IOrderService
             .Include(order => order.OrderItems)
                 .ThenInclude(item => item.Material)
             .Include(order => order.Payment)
+            .Include(order => order.PaymentHistory)
             .FirstOrDefaultAsync(order =>
                 order.Id == orderId &&
                 order.UserId == userId);
@@ -128,6 +128,7 @@ public class OrderService : IOrderService
             .Include(order => order.OrderItems)
                 .ThenInclude(item => item.Material)
             .Include(order => order.Payment)
+            .Include(order => order.PaymentHistory)
             .FirstOrDefaultAsync(order =>
                 order.Id == orderId);
     }
@@ -151,6 +152,18 @@ public class OrderService : IOrderService
         {
             order.Payment.Status = PaymentStatus.Paid;
             order.Payment.PaidAt = DateTime.UtcNow;
+
+            order.Payment.History.Add(new PaymentHistory
+            {
+                OrderId = order.Id,
+                PaymentId = order.Payment.Id,
+                Amount = order.OrderItems.Sum(item => item.Price),
+                Currency = order.Payment.Currency,
+                Status = PaymentStatus.Paid,
+                EventType = "paid",
+                CreatedAt = DateTime.UtcNow,
+                PaidAt = DateTime.UtcNow
+            });
         }
 
         await _context.SaveChangesAsync();
@@ -174,6 +187,17 @@ public class OrderService : IOrderService
         if (order.Payment is not null)
         {
             order.Payment.Status = PaymentStatus.Failed;
+
+            order.Payment.History.Add(new PaymentHistory
+            {
+                OrderId = order.Id,
+                PaymentId = order.Payment.Id,
+                Amount = order.OrderItems.Sum(item => item.Price),
+                Currency = order.Payment.Currency,
+                Status = PaymentStatus.Failed,
+                EventType = "failed",
+                CreatedAt = DateTime.UtcNow
+            });
         }
 
         await _context.SaveChangesAsync();

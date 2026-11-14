@@ -1,6 +1,5 @@
 ﻿using EduPlan.Models.Enums;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EduPlan.Models;
 
@@ -11,9 +10,6 @@ public class Payment
     public int OrderId { get; set; }
 
     public Order? Order { get; set; }
-
-    [Column(TypeName = "numeric(18,2)")]
-    public decimal Amount { get; set; }
 
     [Required]
     [StringLength(3)]
@@ -30,4 +26,7 @@ public class Payment
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public DateTime? PaidAt { get; set; }
+
+    public ICollection<PaymentHistory> History { get; set; } =
+        new List<PaymentHistory>();
 }

@@ -5,6 +5,19 @@ namespace EduPlan.Tests.Services;
 public class OrderServiceTests
 {
     [Fact]
+    public async Task OrderTotal_ShouldNotBeMappedToDatabase()
+    {
+        await using var factory = new TestDbFactory();
+
+        var orderEntity = factory.Context.Model
+            .FindEntityType(typeof(Order));
+
+        orderEntity.Should().NotBeNull();
+        orderEntity!.FindProperty(nameof(Order.TotalAmount))
+            .Should().BeNull();
+    }
+
+    [Fact]
     public async Task CreatePendingOrderAsync_ShouldCreateOrderWithItems()
     {
         await using var factory = new TestDbFactory();
@@ -118,7 +131,6 @@ public class OrderServiceTests
         {
             UserId = user.Id,
             Status = OrderStatus.Paid,
-            TotalAmount = material.Price,
             PaidAt = DateTime.UtcNow,
             OrderItems = new List<OrderItem>
             {
@@ -186,7 +198,6 @@ public class OrderServiceTests
         {
             UserId = user.Id,
             Status = OrderStatus.Paid,
-            TotalAmount = 20m,
             OrderItems = new List<OrderItem>
             {
                 new()

@@ -152,7 +152,7 @@ public class OrdersController : Controller
         var payment = await _paymentService
             .CreatePendingPaymentAsync(
                 order.Id,
-                order.TotalAmount,
+            order.OrderItems.Sum(item => item.Price),
                 "RON");
 
         if (payment is null)

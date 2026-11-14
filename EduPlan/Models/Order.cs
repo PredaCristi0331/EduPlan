@@ -13,8 +13,9 @@ public class Order
 
     public ApplicationUser? User { get; set; }
 
-    [Column(TypeName = "numeric(18,2)")]
-    public decimal TotalAmount { get; set; }
+    [NotMapped]
+    public decimal TotalAmount =>
+        OrderItems.Sum(item => item.Price);
 
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
 
@@ -25,4 +26,7 @@ public class Order
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 
     public Payment? Payment { get; set; }
+
+    public ICollection<PaymentHistory> PaymentHistory { get; set; } =
+        new List<PaymentHistory>();
 }
