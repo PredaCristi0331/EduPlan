@@ -189,6 +189,122 @@ Migrarea `Migrations/20261114093022_MoveOrderTotalToPaymentHistory.cs` creează 
 9. Rulați `dotnet test` și prezentați GitHub Actions.
 10. Verificați logurile, antetele HTTP, rate limiting-ul și fișierele `.htaccess`.
 
+## Index de linii pentru barem
+
+Numerele de mai jos se referă la versiunea curentă a repository-ului. Dacă
+fișierele sunt modificate, liniile pot fi actualizate cu `nl -ba <fișier>`.
+
+### Nota 2
+
+1. **Baza de date 3NF:** `EduPlan/Documentation/database-design.md:3-26`,
+   `EduPlan/Data/ApplicationDbContext.cs:7-35, 91-253`,
+   `EduPlan/Migrations/20261114093022_MoveOrderTotalToPaymentHistory.cs:13-111`.
+2. **Funcționalități principale:** `EduPlan/Controllers/MaterialsController.cs:31-365`,
+   `EduPlan/Controllers/CartController.cs:1-143`,
+   `EduPlan/Controllers/OrdersController.cs:30-187`,
+   `EduPlan/Controllers/DownloadsController.cs:1-125`.
+3. **MVC și servicii:** `EduPlan/Program.cs:74-96`,
+   `EduPlan/Services/Interfaces/IMaterialService.cs:5-23`,
+   `EduPlan/Services/MaterialService.cs:8-145`.
+4. **Text, imagini, tabele și linkuri:** `EduPlan/Views/Home/Index.cshtml:1-91`,
+   `EduPlan/Views/Shared/_Layout.cshtml:30-146`,
+   `EduPlan/Views/Admin/Orders.cshtml:1-125`,
+   `EduPlan/wwwroot/images/`.
+
+### Nota 3
+
+1. **Clase OOP:** `EduPlan/Models/Material.cs:6-61`,
+   `EduPlan/Models/Order.cs:7-31`,
+   `EduPlan/Models/Payment.cs:6-31`.
+2. **Interfețe:** `EduPlan/Services/Interfaces/IMaterialService.cs:5-23`,
+   `EduPlan/Services/Interfaces/IPaymentService.cs:5-27`,
+   `EduPlan/Services/Interfaces/IFileStorageService.cs:5-35`.
+3. **Autentificare:** `EduPlan/Program.cs:41-59`,
+   `EduPlan/Areas/Identity/Pages/Account/Login.cshtml.cs:10-107`,
+   `EduPlan/Areas/Identity/Pages/Account/Register.cshtml.cs:11-166`.
+4. **Autorizare:** `EduPlan/Program.cs:61-72`,
+   `EduPlan/Controllers/AdminController.cs:12-13`,
+   `EduPlan/Controllers/MaterialsController.cs:87-96, 190-217`.
+
+### Nota 4
+
+1. **Moștenire:** `EduPlan/Models/ApplicationUser.cs:7`,
+   `EduPlan/Data/ApplicationDbContext.cs:7-8`.
+2. **Excepții:** `EduPlan/Services/FileStorageService.cs:35-86, 288-338`,
+   `EduPlan/Controllers/MaterialsController.cs:140-181`,
+   `EduPlan/Controllers/PaymentController.cs:98-107, 232-247`.
+3. **Carusel:** `EduPlan/Views/Home/Index.cshtml:6-85`.
+4. **Animații:** `EduPlan/wwwroot/css/site.css:60, 102, 210-230`.
+
+### Nota 5
+
+1. **CSS:** `EduPlan/wwwroot/css/site.css:1-276`,
+   `EduPlan/wwwroot/css/materials.css`,
+   `EduPlan/wwwroot/css/cart.css`,
+   `EduPlan/wwwroot/css/admin.css`;
+   fișierele sunt încărcate în `EduPlan/Views/Shared/_Layout.cshtml:26-45`.
+2. **Responsive:** `EduPlan/wwwroot/css/site.css:232-276`.
+
+### Nota 6
+
+1. **Teste unitare:** `EduPlan.Tests/Services/MaterialServiceTests.cs:7-144`,
+   `EduPlan.Tests/Services/OrderServiceTests.cs:7-202`,
+   `EduPlan.Tests/Services/FileStorageServiceTests.cs:45-202`,
+   `EduPlan.Tests/ViewModels/CheckoutViewModelTests.cs:5-40`.
+2. **Git:** istoricul commiturilor este în repository-ul GitHub; fișierele sunt
+   urmărite de Git.
+3. **CI/CD:** `.github/workflows/build.yml:1-36`, în special restore la
+   liniile `29-30`, build la `32-33` și test la `35-36`.
+
+### Nota 7
+
+1. **Logging:** `EduPlan/Program.cs:14-28`,
+   `EduPlan/Controllers/MaterialsController.cs:58, 135-181, 289-325`,
+   `EduPlan/Controllers/AdminController.cs:48-82` pentru activități administrative.
+2. **Hosting:** nu există o linie de cod care să înlocuiască publicarea;
+   URL-ul public și configurația serverului trebuie prezentate separat.
+
+### Nota 8
+
+1. **SEO:** `EduPlan/Views/Shared/_Layout.cshtml:9-22`,
+   `EduPlan/wwwroot/robots.txt:1-4`,
+   `EduPlan/wwwroot/sitemap.xml:1-15`.
+2. **Plăți Stripe:** `EduPlan/Controllers/PaymentController.cs:11-101`
+   pentru Checkout și `:192-307` pentru webhook;
+   `EduPlan/Services/PaymentService.cs:13-32, 108-230` pentru sesiune.
+
+### Nota 9
+
+1. **CSRF:** `EduPlan/Controllers/MaterialsController.cs:94-96, 214-217,
+   341-343`; acțiuni suplimentare sunt în
+   `EduPlan/Controllers/AdminController.cs:115-116, 164-165, 292-293`.
+2. **XSS:** encoding-ul Razor este folosit în
+   `EduPlan/Views/Shared/_Layout.cshtml:50-146`, iar CSP este setat în
+   `EduPlan/Program.cs:177-207`.
+3. **SQL Injection:** interogările LINQ parametrizate sunt în
+   `EduPlan/Services/MaterialService.cs:35-93` și
+   `EduPlan/Services/OrderService.cs:20-58`.
+4. **Limită de 12 MB:** `EduPlan/Controllers/MaterialsController.cs:13-16,
+   96, 217`; validarea efectivă este în
+   `EduPlan/Services/FileStorageService.cs:40-58`.
+5. **Extensii și semnătură:** `EduPlan/Services/FileStorageService.cs:9-20,
+   66-86, 288-338`.
+
+### Nota 10
+
+1. **Rate limiting:** `EduPlan/Program.cs:119-151`.
+2. **CAPTCHA:** `EduPlan/Areas/Identity/Pages/Account/Register.cshtml.cs:31-49,
+   55-78, 141-165` și formularul din
+   `EduPlan/Areas/Identity/Pages/Account/Register.cshtml:55-72`.
+3. **Protecție fișiere mascate/steganografie:** verificările de extensie,
+   MIME și semnătură sunt în `EduPlan/Services/FileStorageService.cs:66-86,
+   223-338`. Pentru protecție completă este recomandată și scanarea antivirus.
+4. **Antete de securitate:** `EduPlan/Program.cs:157-207`, inclusiv HSTS la
+   `157`, `X-Content-Type-Options` la `177`, `X-Frame-Options` la `180`,
+   `Referrer-Policy` la `183` și CSP la `195`.
+5. **`.htaccess`:** `EduPlan/Uploads/.htaccess:1-10` și
+   `EduPlan/wwwroot/.htaccess:1-5`.
+
 ## Testare
 
 ```bash
