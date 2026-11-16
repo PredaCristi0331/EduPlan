@@ -88,6 +88,11 @@ Aplicația folosește, conform `EduPlan/Properties/launchSettings.json`,
 `http://localhost:5090` și `https://localhost:7135`. Utilizează URL-ul afișat
 în terminal după mesajul `Now listening on:`.
 
+La pornire, conexiunea și migrațiile PostgreSQL sunt reîncercate automat pentru
+ca aplicația să poată porni și atunci când containerul este încă în curs de
+inițializare. Numărul de încercări și întârzierea se pot modifica prin
+`DatabaseStartup:MaxAttempts` și `DatabaseStartup:RetryDelaySeconds`.
+
 Configurează datele sensibile prin User Secrets:
 
 ```bash

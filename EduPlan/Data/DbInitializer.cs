@@ -11,22 +11,66 @@ public static class DbInitializer
         IServiceProvider services,
         IConfiguration configuration)
     {
+        var logger = services
+            .GetRequiredService<ILoggerFactory>()
+            .CreateLogger("EduPlan.Data.DbInitializer");
+
+        var maxAttempts = Math.Clamp(
+            configuration.GetValue("DatabaseStartup:MaxAttempts", 10),
+            1,
+            30);
+
+        var delay = TimeSpan.FromSeconds(
+            Math.Clamp(
+                configuration.GetValue("DatabaseStartup:RetryDelaySeconds", 2),
+                1,
+                30));
+
+        Exception? lastException = null;
+
+        for (var attempt = 1; attempt <= maxAttempts; attempt++)
+        {
+            try
+            {
+                await InitializeOnceAsync(services, configuration);
+                return;
+            }
+            catch (Exception exception) when (attempt < maxAttempts)
+            {
+                lastException = exception;
+
+                logger.LogWarning(
+                    exception,
+                    "Baza de date nu este încă disponibilă. " +
+                    "Reîncercarea {Attempt}/{MaxAttempts} va avea loc în {DelaySeconds} secunde.",
+                    attempt,
+                    maxAttempts,
+                    delay.TotalSeconds);
+
+                await Task.Delay(delay);
+            }
+            catch (Exception exception)
+            {
+                lastException = exception;
+            }
+        }
+
+        throw new InvalidOperationException(
+            "EduPlan nu a putut inițializa baza de date PostgreSQL după " +
+            $"{maxAttempts} încercări. Pornește PostgreSQL cu " +
+            "'docker compose up -d postgres' și verifică " +
+            "ConnectionStrings:DefaultConnection.",
+            lastException);
+    }
+
+    private static async Task InitializeOnceAsync(
+        IServiceProvider services,
+        IConfiguration configuration)
+    {
         var context = services
             .GetRequiredService<ApplicationDbContext>();
 
-        try
-        {
-            await context.Database.MigrateAsync();
-        }
-        catch (Exception exception)
-        {
-            throw new InvalidOperationException(
-                "PostgreSQL nu poate fi accesat. " +
-                "Pornește baza de date cu " +
-                "'docker compose up -d postgres' sau verifică " +
-                "ConnectionStrings:DefaultConnection.",
-                exception);
-        }
+        await context.Database.MigrateAsync();
 
         var roleManager = services
             .GetRequiredService<RoleManager<IdentityRole>>();
