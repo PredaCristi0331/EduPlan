@@ -1,17 +1,14 @@
-using System.Globalization;
-using System.Threading.RateLimiting;
-
 using EduPlan.Configuration;
 using EduPlan.Data;
 using EduPlan.Models;
 using EduPlan.Services;
 using EduPlan.Services.Interfaces;
-
-using Microsoft.AspNetCore.Localization;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
+using System.Globalization;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
