@@ -108,6 +108,15 @@ public class MaterialsController : Controller
 
         if (!ModelState.IsValid)
         {
+            _logger.LogWarning(
+                "Material creation validation failed for user {UserId}. Errors: {Errors}",
+                _userManager.GetUserId(User),
+                string.Join(
+                    " | ",
+                    ModelState.Values
+                        .SelectMany(value => value.Errors)
+                        .Select(error => error.ErrorMessage)));
+
             return View(material);
         }
 

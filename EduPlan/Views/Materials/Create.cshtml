@@ -11,7 +11,7 @@
       enctype="multipart/form-data"
       class="card card-body shadow-sm mt-4">
 
-    <div asp-validation-summary="ModelOnly"
+    <div asp-validation-summary="All"
          class="text-danger mb-3">
     </div>
 
@@ -68,6 +68,10 @@
 
             <input asp-for="Subject"
                    class="form-control" />
+
+            <span asp-validation-for="Subject"
+                  class="text-danger">
+            </span>
         </div>
 
         <div class="col-md-4">
@@ -77,6 +81,10 @@
 
             <input asp-for="SchoolLevel"
                    class="form-control" />
+
+            <span asp-validation-for="SchoolLevel"
+                  class="text-danger">
+            </span>
         </div>
 
         <div class="col-md-4">
@@ -86,6 +94,10 @@
 
             <input asp-for="ClassName"
                    class="form-control" />
+
+            <span asp-validation-for="ClassName"
+                  class="text-danger">
+            </span>
         </div>
 
         <div class="col-md-6">
@@ -120,12 +132,12 @@
                    required />
 
             <div class="form-text">
-                Accepted formats: PDF, DOC, DOCX, XLS, XLSX. Max size: 10MB.
+                Accepted formats: PDF, DOC, DOCX, XLS, XLSX. Max size: 12MB.
                 Maximum file size is set in the server configuration. Please ensure your file does not exceed this limit.
             </div>
 
-            <span asp-validation-for="FilePath"
-                  class="text-danger">
+            <span class="text-danger"
+                  data-valmsg-for="file">
             </span>
         </div>
     </div>
