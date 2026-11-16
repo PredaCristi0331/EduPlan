@@ -14,7 +14,19 @@ public static class DbInitializer
         var context = services
             .GetRequiredService<ApplicationDbContext>();
 
-        await context.Database.MigrateAsync();
+        try
+        {
+            await context.Database.MigrateAsync();
+        }
+        catch (Exception exception)
+        {
+            throw new InvalidOperationException(
+                "PostgreSQL nu poate fi accesat. " +
+                "Pornește baza de date cu " +
+                "'docker compose up -d postgres' sau verifică " +
+                "ConnectionStrings:DefaultConnection.",
+                exception);
+        }
 
         var roleManager = services
             .GetRequiredService<RoleManager<IdentityRole>>();

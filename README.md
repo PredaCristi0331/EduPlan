@@ -50,14 +50,43 @@ EduPlan/
 
 Este necesar .NET 10 SDK și PostgreSQL.
 
+### Pornire rapidă PostgreSQL cu Docker
+
+Dacă PostgreSQL nu este instalat sau serviciul nu rulează, pornește baza de
+date din rădăcina repository-ului:
+
+```bash
+docker compose up -d postgres
+```
+
+Configurația din `docker-compose.yml` folosește baza `edu_plan`, utilizatorul
+`postgres`, parola `CHANGE_ME` și portul `5432`, conform configurației locale.
+
+Verifică serviciul:
+
+```bash
+docker compose ps
+```
+
+Oprire:
+
+```bash
+docker compose down
+```
+
 ```bash
 git clone https://github.com/PredaCristi0331/EduPlan.git
 cd EduPlan
 dotnet restore
+docker compose up -d postgres
 dotnet build
 dotnet test
 dotnet run --project EduPlan/EduPlan.csproj
 ```
+
+Aplicația folosește, conform `EduPlan/Properties/launchSettings.json`,
+`http://localhost:5090` și `https://localhost:7135`. Utilizează URL-ul afișat
+în terminal după mesajul `Now listening on:`.
 
 Configurează datele sensibile prin User Secrets:
 
