@@ -65,7 +65,6 @@ public class OrdersController : Controller
     }
 
     [HttpGet]
-    [HttpGet]
     public async Task<IActionResult> CheckoutMaterial()
     {
         var materialIds = CartController
