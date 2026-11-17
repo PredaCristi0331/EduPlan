@@ -14,15 +14,18 @@ public class PaymentController : Controller
     private readonly IOrderService _orderService;
     private readonly IPaymentService _paymentService;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ILogger<PaymentController> _logger;
 
     public PaymentController(
         IOrderService orderService,
         IPaymentService paymentService,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        ILogger<PaymentController> logger)
     {
         _orderService = orderService;
         _paymentService = paymentService;
         _userManager = userManager;
+        _logger = logger;
     }
 
     /*
@@ -97,10 +100,18 @@ public class PaymentController : Controller
 
             return Redirect(checkoutUrl);
         }
-        catch (StripeException)
+        catch (StripeException exception)
         {
+            _logger.LogError(
+                exception,
+                "Stripe checkout initialization failed for order {OrderId}. " +
+                "Stripe code: {StripeCode}.",
+                orderId,
+                exception.StripeError?.Code ?? "unknown");
+
             TempData["ErrorMessage"] =
-                "A apărut o problemă la inițializarea plății.";
+                "Plata nu a putut fi inițializată. " +
+                "Verifică cheia Stripe și configurația contului de test.";
 
             return RedirectToAction(
                 "Details",
