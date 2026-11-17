@@ -59,39 +59,45 @@ public class OrderService : IOrderService
             return null;
         }
 
-        await using var transaction =
-            await _context.Database.BeginTransactionAsync();
+        var executionStrategy =
+            _context.Database.CreateExecutionStrategy();
 
-        try
+        return await executionStrategy.ExecuteAsync(async () =>
         {
-            var order = new Order
-            {
-                UserId = userId,
-                Status = OrderStatus.Pending,
-                CreatedAt = DateTime.UtcNow
-            };
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
 
-            foreach (var material in materialsToOrder)
+            try
             {
-                order.OrderItems.Add(new OrderItem
+                var order = new Order
                 {
-                    MaterialId = material.Id,
-                    Price = material.Price
-                });
+                    UserId = userId,
+                    Status = OrderStatus.Pending,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                foreach (var material in materialsToOrder)
+                {
+                    order.OrderItems.Add(new OrderItem
+                    {
+                        MaterialId = material.Id,
+                        Price = material.Price
+                    });
+                }
+
+                _context.Orders.Add(order);
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return order;
             }
-
-            _context.Orders.Add(order);
-
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            return order;
-        }
-        catch
-        {
-            await transaction.RollbackAsync();
-            throw;
-        }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        });
     }
 
     public async Task<List<Order>> GetUserOrdersAsync(string userId)

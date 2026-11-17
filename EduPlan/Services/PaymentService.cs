@@ -238,75 +238,81 @@ public class PaymentService : IPaymentService
         string? stripeSessionId = null,
         string? stripePaymentIntentId = null)
     {
-        await using var transaction =
-            await _context.Database.BeginTransactionAsync();
+        var executionStrategy =
+            _context.Database.CreateExecutionStrategy();
 
-        try
+        return await executionStrategy.ExecuteAsync(async () =>
         {
-            var payment = await _context.Payments
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                var payment = await _context.Payments
                 .FirstOrDefaultAsync(item =>
                     item.OrderId == orderId);
 
-            var order = await _context.Orders
+                var order = await _context.Orders
                 .FirstOrDefaultAsync(item =>
                     item.Id == orderId);
 
-            if (payment is null || order is null)
-            {
-                return false;
-            }
+                if (payment is null || order is null)
+                {
+                    return false;
+                }
 
-            if (payment.Status == PaymentStatus.Paid &&
-                order.Status == OrderStatus.Paid)
-            {
-                return true;
-            }
+                if (payment.Status == PaymentStatus.Paid &&
+                    order.Status == OrderStatus.Paid)
+                {
+                    return true;
+                }
 
-            payment.Status = PaymentStatus.Paid;
-            payment.PaidAt = DateTime.UtcNow;
+                payment.Status = PaymentStatus.Paid;
+                payment.PaidAt = DateTime.UtcNow;
 
-            if (!string.IsNullOrWhiteSpace(stripeSessionId))
-            {
-                payment.StripeSessionId =
-                    stripeSessionId;
-            }
+                if (!string.IsNullOrWhiteSpace(stripeSessionId))
+                {
+                    payment.StripeSessionId =
+                        stripeSessionId;
+                }
 
-            if (!string.IsNullOrWhiteSpace(
+                if (!string.IsNullOrWhiteSpace(
                     stripePaymentIntentId))
-            {
-                payment.StripePaymentIntentId =
-                    stripePaymentIntentId;
-            }
+                {
+                    payment.StripePaymentIntentId =
+                        stripePaymentIntentId;
+                }
 
-            order.Status = OrderStatus.Paid;
-            order.PaidAt = DateTime.UtcNow;
+                order.Status = OrderStatus.Paid;
+                order.PaidAt = DateTime.UtcNow;
 
-            _context.PaymentHistories.Add(new PaymentHistory
-            {
-                OrderId = order.Id,
-                PaymentId = payment.Id,
-                Amount = await _context.OrderItems
+                _context.PaymentHistories.Add(new PaymentHistory
+                {
+                    OrderId = order.Id,
+                    PaymentId = payment.Id,
+                    Amount = await _context.OrderItems
                     .Where(item => item.OrderId == order.Id)
                     .SumAsync(item => item.Price),
-                Currency = payment.Currency,
-                Status = PaymentStatus.Paid,
-                EventType = "paid",
-                StripeSessionId = stripeSessionId,
-                StripePaymentIntentId = stripePaymentIntentId,
-                CreatedAt = DateTime.UtcNow,
-                PaidAt = DateTime.UtcNow
-            });
+                    Currency = payment.Currency,
+                    Status = PaymentStatus.Paid,
+                    EventType = "paid",
+                    StripeSessionId = stripeSessionId,
+                    StripePaymentIntentId = stripePaymentIntentId,
+                    CreatedAt = DateTime.UtcNow,
+                    PaidAt = DateTime.UtcNow
+                });
 
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
 
-            return true;
-        }
-        catch
-        {
-            await transaction.RollbackAsync();
-            throw;
-        }
+                return true;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        });
     }
 
     public async Task<bool> MarkAsFailedAsync(
