@@ -103,7 +103,9 @@ public class OrdersController : Controller
                 "Cart");
         }
 
-        return View(new CheckoutViewModel
+        return View(
+            "Checkout",
+            new CheckoutViewModel
         {
             Materials = materials
         });
