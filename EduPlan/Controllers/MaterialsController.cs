@@ -99,7 +99,7 @@ public class MaterialsController : Controller
         Material material,
         IFormFile? file)
     {
-        // AuthorId is assigned from the authenticated user below.
+        
         ModelState.Remove(nameof(Material.AuthorId));
 
         if (file is null || file.Length == 0)

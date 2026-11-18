@@ -9,224 +9,231 @@ using Microsoft.EntityFrameworkCore;
 using Serilog;
 using System.Globalization;
 using System.Threading.RateLimiting;
+// Necesary pentru WebApplicationFactory în testele de integrare.
 
-var builder = WebApplication.CreateBuilder(args);
-
-Log.Logger = new LoggerConfiguration()
-    .MinimumLevel.Information()
-    .WriteTo.Console()
-    .WriteTo.File(
-        "Logs/eduplan-.log",
-        rollingInterval: RollingInterval.Day,
-        retainedFileCountLimit: 30,
-        shared: true)
-    .CreateLogger();
-
-builder.Host.UseSerilog();
-
-var connectionString = builder.Configuration
-    .GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException(
-        "Connection string-ul DefaultConnection nu a fost găsit.");
-
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+public partial class Program
 {
-    options.UseNpgsql(
-        connectionString,
-        npgsqlOptions => npgsqlOptions.EnableRetryOnFailure(
-            maxRetryCount: 5,
-            maxRetryDelay: TimeSpan.FromSeconds(10),
-            errorCodesToAdd: null));
-});
-
-builder.Services
-    .AddDefaultIdentity<ApplicationUser>(options =>
+    private static async Task Main(string[] args)
     {
-        options.SignIn.RequireConfirmedAccount = false;
+        var builder = WebApplication.CreateBuilder(args);
 
-        options.Password.RequireDigit = true;
-        options.Password.RequiredLength = 6;
-        options.Password.RequireNonAlphanumeric = false;
-        options.Password.RequireUppercase = false;
-        options.Password.RequireLowercase = false;
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Information()
+            .WriteTo.Console()
+            .WriteTo.File(
+                "Logs/eduplan-.log",
+                rollingInterval: RollingInterval.Day,
+                retainedFileCountLimit: 30,
+                shared: true)
+            .CreateLogger();
 
-        options.User.RequireUniqueEmail = true;
+        builder.Host.UseSerilog();
 
-        options.Lockout.MaxFailedAccessAttempts = 5;
-        options.Lockout.DefaultLockoutTimeSpan =
-            TimeSpan.FromMinutes(10);
-        options.Lockout.AllowedForNewUsers = true;
-    })
-    .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+        var connectionString = builder.Configuration
+            .GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException(
+                "Connection string-ul DefaultConnection nu a fost găsit.");
 
-builder.Services.AddAuthorization(options =>
-{
-    options.AddPolicy("AdminOnly", policy =>
-    {
-        policy.RequireRole("Admin");
-    });
+        builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        {
+            options.UseNpgsql(
+                connectionString,
+                npgsqlOptions => npgsqlOptions.EnableRetryOnFailure(
+                    maxRetryCount: 5,
+                    maxRetryDelay: TimeSpan.FromSeconds(10),
+                    errorCodesToAdd: null));
+        });
 
-    options.AddPolicy("AuthorOrAdmin", policy =>
-    {
-        policy.RequireRole("Author", "Admin");
-    });
-});
+        builder.Services
+            .AddDefaultIdentity<ApplicationUser>(options =>
+            {
+                options.SignIn.RequireConfirmedAccount = false;
 
-builder.Services.AddControllersWithViews();
-builder.Services.AddRazorPages();
+                options.Password.RequireDigit = true;
+                options.Password.RequiredLength = 6;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireLowercase = false;
 
-builder.Services.AddDistributedMemoryCache();
+                options.User.RequireUniqueEmail = true;
 
-builder.Services.AddSession(options =>
-{
-    options.IdleTimeout = TimeSpan.FromMinutes(30);
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-    options.Cookie.SameSite = SameSiteMode.Lax;
-});
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan =
+                    TimeSpan.FromMinutes(10);
+                options.Lockout.AllowedForNewUsers = true;
+            })
+            .AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<ApplicationDbContext>();
 
-builder.Services.AddHttpContextAccessor();
+        builder.Services.AddAuthorization(options =>
+        {
+            options.AddPolicy("AdminOnly", policy =>
+            {
+                policy.RequireRole("Admin");
+            });
 
-builder.Services.Configure<StripeSettings>(
-    builder.Configuration.GetSection("Stripe"));
+            options.AddPolicy("AuthorOrAdmin", policy =>
+            {
+                policy.RequireRole("Author", "Admin");
+            });
+        });
 
-builder.Services.AddScoped<IMaterialService, MaterialService>();
-builder.Services.AddScoped<IOrderService, OrderService>();
-builder.Services.AddScoped<IPaymentService, PaymentService>();
-builder.Services.AddScoped<IFileStorageService, FileStorageService>();
+        builder.Services.AddControllersWithViews();
+        builder.Services.AddRazorPages();
 
-// Localizare în limba engleză.
-// Pentru input-uri decimal se va folosi punctul: 25.50
-var supportedCultures = new[]
-{
+        builder.Services.AddDistributedMemoryCache();
+
+        builder.Services.AddSession(options =>
+        {
+            options.IdleTimeout = TimeSpan.FromMinutes(30);
+            options.Cookie.HttpOnly = true;
+            options.Cookie.IsEssential = true;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+        });
+
+        builder.Services.AddHttpContextAccessor();
+
+        builder.Services.Configure<StripeSettings>(
+            builder.Configuration.GetSection("Stripe"));
+
+        builder.Services.AddScoped<IMaterialService, MaterialService>();
+        builder.Services.AddScoped<IOrderService, OrderService>();
+        builder.Services.AddScoped<IPaymentService, PaymentService>();
+        builder.Services.AddScoped<IFileStorageService, FileStorageService>();
+
+        // Localizare în limba engleză.
+        // Pentru input-uri decimal se va folosi punctul: 25.50
+        var supportedCultures = new[]
+        {
     new CultureInfo("en-US")
 };
 
-builder.Services.Configure<RequestLocalizationOptions>(
-    options =>
-    {
-        options.DefaultRequestCulture =
-            new RequestCulture("en-US");
-
-        options.SupportedCultures =
-            supportedCultures;
-
-        options.SupportedUICultures =
-            supportedCultures;
-    });
-
-// Rate limiting: maximum 100 de cereri într-un minut,
-// separat pentru fiecare adresă IP.
-builder.Services.AddRateLimiter(options =>
-{
-    options.RejectionStatusCode =
-        StatusCodes.Status429TooManyRequests;
-
-    options.GlobalLimiter =
-        PartitionedRateLimiter.Create<HttpContext, string>(
-            httpContext =>
+        builder.Services.Configure<RequestLocalizationOptions>(
+            options =>
             {
-                var ipAddress =
-                    httpContext.Connection.RemoteIpAddress?
-                        .ToString()
-                    ?? "unknown";
+                options.DefaultRequestCulture =
+                    new RequestCulture("en-US");
 
-                return RateLimitPartition.GetFixedWindowLimiter(
-                    partitionKey: ipAddress,
-                    factory: _ =>
-                        new FixedWindowRateLimiterOptions
-                        {
-                            PermitLimit = 100,
-                            Window = TimeSpan.FromMinutes(1),
-                            QueueLimit = 0,
-                            AutoReplenishment = true
-                        });
+                options.SupportedCultures =
+                    supportedCultures;
+
+                options.SupportedUICultures =
+                    supportedCultures;
             });
-});
 
-var app = builder.Build();
+        // Rate limiting: maximum 100 de cereri într-un minut,
+        // separat pentru fiecare adresă IP.
+        builder.Services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode =
+                StatusCodes.Status429TooManyRequests;
 
-app.UseRequestLocalization();
+            options.GlobalLimiter =
+                PartitionedRateLimiter.Create<HttpContext, string>(
+                    httpContext =>
+                    {
+                        var ipAddress =
+                            httpContext.Connection.RemoteIpAddress?
+                                .ToString()
+                            ?? "unknown";
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseDeveloperExceptionPage();
+                        return RateLimitPartition.GetFixedWindowLimiter(
+                            partitionKey: ipAddress,
+                            factory: _ =>
+                                new FixedWindowRateLimiterOptions
+                                {
+                                    PermitLimit = 100,
+                                    Window = TimeSpan.FromMinutes(1),
+                                    QueueLimit = 0,
+                                    AutoReplenishment = true
+                                });
+                    });
+        });
+
+        var app = builder.Build();
+
+        app.UseRequestLocalization();
+
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseDeveloperExceptionPage();
+        }
+        else
+        {
+            app.UseExceptionHandler("/Home/Error");
+            app.UseHsts();
+        }
+
+        app.UseHttpsRedirection();
+
+        app.UseStaticFiles();
+
+        app.UseRouting();
+
+        app.UseRateLimiter();
+
+        app.UseSession();
+
+        app.UseAuthentication();
+
+        app.UseAuthorization();
+
+        // Antete de securitate.
+        app.Use(async (context, next) =>
+        {
+            context.Response.Headers["X-Content-Type-Options"] =
+                "nosniff";
+
+            context.Response.Headers["X-Frame-Options"] =
+                "DENY";
+
+            context.Response.Headers["Referrer-Policy"] =
+                "strict-origin-when-cross-origin";
+
+            context.Response.Headers["Permissions-Policy"] =
+                "camera=(), microphone=(), geolocation=()";
+
+            context.Response.Headers["Cross-Origin-Opener-Policy"] =
+                "same-origin";
+
+            context.Response.Headers["Cross-Origin-Resource-Policy"] =
+                "same-origin";
+
+            context.Response.Headers["Content-Security-Policy"] =
+                "default-src 'self'; " +
+                "base-uri 'self'; " +
+                "frame-ancestors 'none'; " +
+                "form-action 'self'; " +
+                "script-src 'self' https://cdn.jsdelivr.net; " +
+                "style-src 'self' https://cdn.jsdelivr.net " +
+                    "'unsafe-inline'; " +
+                "img-src 'self' data: https:; " +
+                "font-src 'self' https:;";
+
+            await next();
+        });
+
+        app.MapControllerRoute(
+            name: "areas",
+            pattern: "{area:exists}/{controller=Home}/" +
+                     "{action=Index}/{id?}");
+
+        app.MapControllerRoute(
+            name: "default",
+            pattern: "{controller=Home}/{action=Index}/{id?}");
+
+        app.MapRazorPages();
+
+        using (var scope = app.Services.CreateScope())
+        {
+            await DbInitializer.InitializeAsync(
+                scope.ServiceProvider,
+                app.Configuration);
+        }
+
+        app.Run();
+    }
 }
-else
-{
-    app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
-}
-
-app.UseHttpsRedirection();
-
-app.UseStaticFiles();
-
-app.UseRouting();
-
-app.UseRateLimiter();
-
-app.UseSession();
-
-app.UseAuthentication();
-
-app.UseAuthorization();
-
-// Antete de securitate.
-app.Use(async (context, next) =>
-{
-    context.Response.Headers["X-Content-Type-Options"] =
-        "nosniff";
-
-    context.Response.Headers["X-Frame-Options"] =
-        "DENY";
-
-    context.Response.Headers["Referrer-Policy"] =
-        "strict-origin-when-cross-origin";
-
-    context.Response.Headers["Permissions-Policy"] =
-        "camera=(), microphone=(), geolocation=()";
-
-    context.Response.Headers["Cross-Origin-Opener-Policy"] =
-        "same-origin";
-
-    context.Response.Headers["Cross-Origin-Resource-Policy"] =
-        "same-origin";
-
-    context.Response.Headers["Content-Security-Policy"] =
-        "default-src 'self'; " +
-        "base-uri 'self'; " +
-        "frame-ancestors 'none'; " +
-        "form-action 'self'; " +
-        "script-src 'self' https://cdn.jsdelivr.net; " +
-        "style-src 'self' https://cdn.jsdelivr.net " +
-            "'unsafe-inline'; " +
-        "img-src 'self' data: https:; " +
-        "font-src 'self' https:;";
-
-    await next();
-});
-
-app.MapControllerRoute(
-    name: "areas",
-    pattern: "{area:exists}/{controller=Home}/" +
-             "{action=Index}/{id?}");
-
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
-
-app.MapRazorPages();
-
-using (var scope = app.Services.CreateScope())
-{
-    await DbInitializer.InitializeAsync(
-        scope.ServiceProvider,
-        app.Configuration);
-}
-
-app.Run();
 
 // Necesary pentru WebApplicationFactory în testele de integrare.
 public partial class Program

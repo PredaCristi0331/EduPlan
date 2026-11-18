@@ -106,7 +106,7 @@ Administratorul este creat de `DbInitializer` pe baza configurației:
 ```json
 "SeedAdmin": {
   "Email": "admin@eduplan.ro",
-  "Password": "CHANGE_ME",
+  "Password": "EduPlan123!",
   "FullName": "Administrator EduPlan"
 }
 ```
