@@ -103,6 +103,17 @@ dotnet user-secrets set "Stripe:WebhookSecret" "whsec_..."
 dotnet user-secrets set "SeedAdmin:Password" "o-parola-puternica"
 ```
 
+Pentru a reseta parola unui cont administrator existent, păstrează baza de date
+și pornește aplicația o singură dată cu opțiunea temporară:
+
+```bash
+cd EduPlan
+dotnet user-secrets set "SeedAdmin:Password" "ParolaNouaPuternica2026!"
+dotnet user-secrets set "SeedAdmin:ResetPassword" "true"
+dotnet run --project EduPlan.csproj
+dotnet user-secrets set "SeedAdmin:ResetPassword" "false"
+```
+
 Aplicarea migrațiilor:
 
 ```bash

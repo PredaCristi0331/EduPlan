@@ -151,12 +151,48 @@ public static class DbInitializer
                     $"Administratorul nu a putut fi creat: {errors}");
             }
         }
-        else if (admin.Role != Role.Admin)
+        else
         {
-            admin.Role = Role.Admin;
-            admin.IsActive = true;
+            var resetPassword = configuration
+                    .GetValue("SeedAdmin:ResetPassword", false);
 
-            await userManager.UpdateAsync(admin);
+            if (resetPassword)
+            {
+                    var resetToken = await userManager
+                        .GeneratePasswordResetTokenAsync(admin);
+
+                    var passwordResult = await userManager
+                        .ResetPasswordAsync(admin, resetToken, password);
+
+                    if (!passwordResult.Succeeded)
+                    {
+                        var errors = string.Join(
+                            "; ",
+                            passwordResult.Errors.Select(error => error.Description));
+
+                        throw new InvalidOperationException(
+                            $"Parola administratorului nu a putut fi resetată: {errors}");
+                    }
+
+                    await userManager.SetLockoutEndDateAsync(
+                        admin,
+                        null);
+
+                    await userManager.ResetAccessFailedCountAsync(admin);
+            }
+
+            if (admin.Role != Role.Admin)
+            {
+                    admin.Role = Role.Admin;
+                    admin.IsActive = true;
+
+                    await userManager.UpdateAsync(admin);
+            }
+            else
+            {
+                    admin.IsActive = true;
+                    await userManager.UpdateAsync(admin);
+            }
         }
 
         if (!await userManager.IsInRoleAsync(
