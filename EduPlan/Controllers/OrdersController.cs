@@ -14,17 +14,20 @@ public class OrdersController : Controller
     private readonly IPaymentService _paymentService;
     private readonly IMaterialService _materialService;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ILogger<OrdersController> _logger;
 
     public OrdersController(
         IOrderService orderService,
         IPaymentService paymentService,
         IMaterialService materialService,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        ILogger<OrdersController> logger)
     {
         _orderService = orderService;
         _paymentService = paymentService;
         _materialService = materialService;
         _userManager = userManager;
+        _logger = logger;
     }
 
     [HttpGet]
@@ -127,6 +130,10 @@ public class OrdersController : Controller
 
         if (materialIds.Count == 0)
         {
+            _logger.LogWarning(
+                "Checkout POST reached with an empty cart for user {UserId}.",
+                userId);
+
             TempData["ErrorMessage"] =
                 "Cart is empty.";
 
@@ -135,8 +142,28 @@ public class OrdersController : Controller
                 "Cart");
         }
 
-        var order = await _orderService
-            .CreatePendingOrderAsync(userId, materialIds);
+        Order? order;
+
+        try
+        {
+            order = await _orderService
+                .CreatePendingOrderAsync(userId, materialIds);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(
+                exception,
+                "Creating pending order failed for user {UserId}.",
+                userId);
+
+            TempData["ErrorMessage"] =
+                "The order could not be created. " +
+                "Please try again.";
+
+            return RedirectToAction(
+                "Index",
+                "Cart");
+        }
 
         if (order is null)
         {

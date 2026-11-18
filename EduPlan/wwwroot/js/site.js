@@ -50,4 +50,22 @@ document.addEventListener("DOMContentLoaded", function () {
             alertElement.classList.remove("show");
         }, 8000);
     });
+
+    const checkoutForm = document.querySelector(
+        "#checkout-form"
+    );
+
+    if (checkoutForm) {
+        checkoutForm.addEventListener("submit", function () {
+            const submitButton = checkoutForm.querySelector(
+                "[data-checkout-submit]"
+            );
+
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent =
+                    "Processing...";
+            }
+        });
+    }
 });

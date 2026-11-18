@@ -47,11 +47,15 @@
                     <strong>@Model.Total.ToString("0.00") RON</strong>
                 </p>
 
-                <form asp-controller="Orders"
-                      asp-action="CheckoutUser"
-                      method="post">
+                <form action="/Orders/CheckoutUser"
+                      method="post"
+                      id="checkout-form">
+                    @Html.AntiForgeryToken()
+
                     <button type="submit"
-                            class="btn btn-primary w-100">
+                            id="checkout-submit"
+                            class="btn btn-primary w-100"
+                            data-checkout-submit>
                         Continue to checkout
                     </button>
                 </form>
