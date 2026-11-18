@@ -5,6 +5,81 @@ namespace EduPlan.Tests.Services;
 public class OrderServiceTests
 {
     [Fact]
+    public async Task MarkAsPaidAsync_ShouldApproveOrderAndCreatePaymentHistory()
+    {
+        await using var factory = new TestDbFactory();
+
+        var user = new ApplicationUser
+        {
+            Id = "user-1",
+            UserName = "user@test.ro",
+            Email = "user@test.ro",
+            FullName = "Utilizator Test",
+            Role = Role.User,
+            IsActive = true
+        };
+
+        var author = new ApplicationUser
+        {
+            Id = "author-1",
+            UserName = "author@test.ro",
+            Email = "author@test.ro",
+            FullName = "Autor Test",
+            Role = Role.Author,
+            IsActive = true
+        };
+
+        var material = new Material
+        {
+            Title = "Material aprobat",
+            Description = "Descriere",
+            Subject = "Matematică",
+            SchoolLevel = "Gimnaziu",
+            ClassName = "V",
+            Price = 25m,
+            AuthorId = author.Id,
+            IsActive = true
+        };
+
+        var order = new Order
+        {
+            UserId = user.Id,
+            Status = OrderStatus.Pending,
+            OrderItems = new List<OrderItem>
+            {
+                new()
+                {
+                    Material = material,
+                    Price = material.Price
+                }
+            }
+        };
+
+        factory.Context.Users.AddRange(user, author);
+        factory.Context.Orders.Add(order);
+        await factory.Context.SaveChangesAsync();
+
+        var service = new OrderService(factory.Context);
+        var approved = await service.MarkAsPaidAsync(order.Id);
+
+        approved.Should().BeTrue();
+
+        var savedOrder = await factory.Context.Orders
+            .Include(item => item.Payment)
+            .Include(item => item.PaymentHistory)
+            .SingleAsync(item => item.Id == order.Id);
+
+        savedOrder.Status.Should().Be(OrderStatus.Paid);
+        savedOrder.PaidAt.Should().NotBeNull();
+        savedOrder.Payment.Should().NotBeNull();
+        savedOrder.Payment!.Status.Should().Be(PaymentStatus.Paid);
+        savedOrder.PaymentHistory.Should().ContainSingle(history =>
+            history.EventType == "approved_by_admin" &&
+            history.Amount == 25m &&
+            history.Status == PaymentStatus.Paid);
+    }
+
+    [Fact]
     public async Task OrderTotal_ShouldNotBeMappedToDatabase()
     {
         await using var factory = new TestDbFactory();

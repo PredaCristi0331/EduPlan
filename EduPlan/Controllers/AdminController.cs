@@ -15,6 +15,7 @@ public class AdminController : Controller
     private readonly ApplicationDbContext _context;
     private readonly IMaterialService _materialService;
     private readonly IPaymentService _paymentService;
+    private readonly IOrderService _orderService;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<IdentityRole> _roleManager;
 
@@ -22,12 +23,14 @@ public class AdminController : Controller
         ApplicationDbContext context,
         IMaterialService materialService,
         IPaymentService paymentService,
+        IOrderService orderService,
         UserManager<ApplicationUser> userManager,
         RoleManager<IdentityRole> roleManager)
     {
         _context = context;
         _materialService = materialService;
         _paymentService = paymentService;
+        _orderService = orderService;
         _userManager = userManager;
         _roleManager = roleManager;
     }
@@ -457,6 +460,43 @@ public class AdminController : Controller
 
         TempData["SuccessMessage"] =
             "Comanda a fost anulată.";
+
+        return RedirectToAction(
+            nameof(OrderDetails),
+            new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApprovePayment(
+        int id)
+    {
+        var order = await _context.Orders
+            .FirstOrDefaultAsync(item => item.Id == id);
+
+        if (order is null)
+        {
+            return NotFound();
+        }
+
+        if (order.Status != OrderStatus.Pending)
+        {
+            TempData["ErrorMessage"] =
+                "Doar comenzile Pending pot fi aprobate.";
+
+            return RedirectToAction(
+                nameof(OrderDetails),
+                new { id });
+        }
+
+        var approved = await _orderService
+            .MarkAsPaidAsync(id);
+
+        TempData[approved
+                ? "SuccessMessage"
+                : "ErrorMessage"] = approved
+            ? "Plata comenzii a fost acceptată."
+            : "Plata comenzii nu a putut fi acceptată.";
 
         return RedirectToAction(
             nameof(OrderDetails),

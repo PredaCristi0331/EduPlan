@@ -144,6 +144,7 @@ public class OrderService : IOrderService
     {
         var order = await _context.Orders
             .Include(item => item.Payment)
+            .Include(item => item.OrderItems)
             .FirstOrDefaultAsync(item => item.Id == orderId);
 
         if (order is null)
@@ -151,30 +152,71 @@ public class OrderService : IOrderService
             return false;
         }
 
-        order.Status = OrderStatus.Paid;
-        order.PaidAt = DateTime.UtcNow;
-
-        if (order.Payment is not null)
+        if (order.Status == OrderStatus.Paid &&
+            order.Payment?.Status == PaymentStatus.Paid)
         {
-            order.Payment.Status = PaymentStatus.Paid;
-            order.Payment.PaidAt = DateTime.UtcNow;
-
-            order.Payment.History.Add(new PaymentHistory
-            {
-                OrderId = order.Id,
-                PaymentId = order.Payment.Id,
-                Amount = order.OrderItems.Sum(item => item.Price),
-                Currency = order.Payment.Currency,
-                Status = PaymentStatus.Paid,
-                EventType = "paid",
-                CreatedAt = DateTime.UtcNow,
-                PaidAt = DateTime.UtcNow
-            });
+            return true;
         }
 
-        await _context.SaveChangesAsync();
+        var now = DateTime.UtcNow;
+        var amount = order.OrderItems.Sum(item => item.Price);
 
-        return true;
+        var executionStrategy =
+            _context.Database.CreateExecutionStrategy();
+
+        return await executionStrategy.ExecuteAsync(async () =>
+        {
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                order.Status = OrderStatus.Paid;
+                order.PaidAt = now;
+
+                if (order.Payment is null)
+                {
+                    order.Payment = new Payment
+                    {
+                        OrderId = order.Id,
+                        Currency = "RON",
+                        Status = PaymentStatus.Paid,
+                        CreatedAt = now,
+                        PaidAt = now
+                    };
+
+                    _context.Payments.Add(order.Payment);
+                    await _context.SaveChangesAsync();
+                }
+                else
+                {
+                    order.Payment.Status = PaymentStatus.Paid;
+                    order.Payment.PaidAt = now;
+                }
+
+                _context.PaymentHistories.Add(new PaymentHistory
+                {
+                    OrderId = order.Id,
+                    PaymentId = order.Payment.Id,
+                    Amount = amount,
+                    Currency = order.Payment.Currency,
+                    Status = PaymentStatus.Paid,
+                    EventType = "approved_by_admin",
+                    CreatedAt = now,
+                    PaidAt = now
+                });
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return true;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        });
     }
 
     public async Task<bool> MarkAsFailedAsync(int orderId)

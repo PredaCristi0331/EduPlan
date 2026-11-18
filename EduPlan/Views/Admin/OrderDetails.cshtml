@@ -155,6 +155,20 @@
 
                 @if (Model.Status == OrderStatus.Pending)
                 {
+                    <form asp-action="ApprovePayment"
+                          method="post"
+                          class="mb-2"
+                          data-confirm="Acceptați plata pentru această comandă?">
+                        <input type="hidden"
+                               name="id"
+                               value="@Model.Id" />
+
+                        <button type="submit"
+                                class="btn btn-success w-100">
+                            Acceptă plata
+                        </button>
+                    </form>
+
                     <form asp-action="CancelOrder"
                           method="post"
                           data-confirm="Are you sure you want to cancel the order?">
