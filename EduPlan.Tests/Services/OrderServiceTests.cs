@@ -5,6 +5,72 @@ namespace EduPlan.Tests.Services;
 public class OrderServiceTests
 {
     [Fact]
+    public async Task CreatePendingOrderAsync_ShouldApplyActiveStudentDiscount()
+    {
+        await using var factory = new TestDbFactory();
+
+        var user = new ApplicationUser
+        {
+            Id = "student-1",
+            UserName = "student@test.ro",
+            Email = "student@test.ro",
+            FullName = "Student Profesor",
+            Role = Role.User,
+            IsActive = true,
+            IsStudentTeacherMaster = true
+        };
+
+        var author = new ApplicationUser
+        {
+            Id = "author-1",
+            UserName = "author@test.ro",
+            Email = "author@test.ro",
+            FullName = "Autor Test",
+            Role = Role.Author,
+            IsActive = true
+        };
+
+        var material = new Material
+        {
+            Title = "Material cu reducere",
+            Description = "Descriere",
+            Subject = "Matematică",
+            SchoolLevel = "Gimnaziu",
+            ClassName = "V",
+            Price = 100m,
+            AuthorId = author.Id,
+            IsActive = true
+        };
+
+        factory.Context.Users.AddRange(user, author);
+        factory.Context.Materials.Add(material);
+        factory.Context.Discounts.Add(new Discount
+        {
+            Name = "Discount master didactic",
+            Percentage = 20m,
+            StartsAt = DateTime.UtcNow.AddDays(-1),
+            EndsAt = DateTime.UtcNow.AddDays(1),
+            StudentTeacherMasterOnly = true,
+            IsActive = true
+        });
+        await factory.Context.SaveChangesAsync();
+
+        var service = new OrderService(
+            factory.Context,
+            new DiscountService(factory.Context));
+
+        var order = await service.CreatePendingOrderAsync(
+            user.Id,
+            new[] { material.Id });
+
+        order.Should().NotBeNull();
+        order!.DiscountAmount.Should().Be(20m);
+        order.OrderItems.Should().ContainSingle();
+        order.OrderItems.Single().OriginalPrice.Should().Be(100m);
+        order.OrderItems.Single().Price.Should().Be(80m);
+    }
+
+    [Fact]
     public async Task MarkAsPaidAsync_ShouldApproveOrderAndCreatePaymentHistory()
     {
         await using var factory = new TestDbFactory();
@@ -59,7 +125,9 @@ public class OrderServiceTests
         factory.Context.Orders.Add(order);
         await factory.Context.SaveChangesAsync();
 
-        var service = new OrderService(factory.Context);
+        var service = new OrderService(
+            factory.Context,
+            new DiscountService(factory.Context));
         var approved = await service.MarkAsPaidAsync(order.Id);
 
         approved.Should().BeTrue();
@@ -149,7 +217,8 @@ public class OrderServiceTests
         await factory.Context.SaveChangesAsync();
 
         var service = new OrderService(
-            factory.Context);
+            factory.Context,
+            new DiscountService(factory.Context));
 
         var order = await service.CreatePendingOrderAsync(
             user.Id,
@@ -223,7 +292,8 @@ public class OrderServiceTests
         await factory.Context.SaveChangesAsync();
 
         var service = new OrderService(
-            factory.Context);
+            factory.Context,
+            new DiscountService(factory.Context));
 
         var result = await service.CreatePendingOrderAsync(
             user.Id,
@@ -289,7 +359,8 @@ public class OrderServiceTests
         await factory.Context.SaveChangesAsync();
 
         var service = new OrderService(
-            factory.Context);
+            factory.Context,
+            new DiscountService(factory.Context));
 
         var ownsMaterial =
             await service.UserOwnsMaterialAsync(

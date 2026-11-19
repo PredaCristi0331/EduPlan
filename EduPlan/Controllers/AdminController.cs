@@ -41,6 +41,66 @@ public class AdminController : Controller
         return RedirectToAction(nameof(Dashboard));
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Discounts()
+    {
+        var discounts = await _context.Discounts
+            .AsNoTracking()
+            .OrderByDescending(discount => discount.StartsAt)
+            .ToListAsync();
+
+        return View(discounts);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateDiscount(
+        Discount discount)
+    {
+        discount.StartsAt = DateTime.SpecifyKind(
+            discount.StartsAt,
+            DateTimeKind.Utc);
+        discount.EndsAt = DateTime.SpecifyKind(
+            discount.EndsAt,
+            DateTimeKind.Utc);
+
+        if (discount.EndsAt < discount.StartsAt ||
+            discount.Percentage <= 0 ||
+            discount.Percentage > 100)
+        {
+            TempData["ErrorMessage"] =
+                "Verifică procentul și perioada reducerii.";
+
+            return RedirectToAction(nameof(Discounts));
+        }
+
+        _context.Discounts.Add(discount);
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] =
+            "Reducerea a fost creată.";
+
+        return RedirectToAction(nameof(Discounts));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleDiscount(int id)
+    {
+        var discount = await _context.Discounts
+            .FirstOrDefaultAsync(item => item.Id == id);
+
+        if (discount is null)
+        {
+            return NotFound();
+        }
+
+        discount.IsActive = !discount.IsActive;
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Discounts));
+    }
+
     // =====================================================
     // DASHBOARD
     // =====================================================
@@ -376,6 +436,7 @@ public class AdminController : Controller
                 .ThenInclude(item => item.Material)
             .Include(order => order.Payment)
             .Include(order => order.PaymentHistory)
+            .Include(order => order.Discount)
             .AsQueryable();
 
         if (status.HasValue)
@@ -405,6 +466,7 @@ public class AdminController : Controller
                 .ThenInclude(item => item.Material)
             .Include(item => item.Payment)
             .Include(item => item.PaymentHistory)
+            .Include(item => item.Discount)
             .FirstOrDefaultAsync(item => item.Id == id);
 
         if (order is null)

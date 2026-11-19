@@ -26,6 +26,8 @@ public class ApplicationDbContext
 
     public DbSet<Review> Reviews => Set<Review>();
 
+    public DbSet<Discount> Discounts => Set<Discount>();
+
     protected override void OnModelCreating(
         ModelBuilder builder)
     {
@@ -37,6 +39,7 @@ public class ApplicationDbContext
         ConfigureOrderItem(builder);
         ConfigurePayment(builder);
         ConfigureReview(builder);
+        ConfigureDiscount(builder);
     }
 
     private static void ConfigureUser(ModelBuilder builder)
@@ -57,6 +60,9 @@ public class ApplicationDbContext
 
             entity.Property(user => user.IsActive)
                 .HasDefaultValue(true);
+
+            entity.Property(user => user.IsStudentTeacherMaster)
+                .HasDefaultValue(false);
         });
     }
 
@@ -141,6 +147,15 @@ public class ApplicationDbContext
                 .WithMany(user => user.Orders)
                 .HasForeignKey(order => order.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            entity.Property(order => order.DiscountAmount)
+                .HasColumnType("numeric(18,2)")
+                .HasDefaultValue(0m);
+
+            entity.HasOne(order => order.Discount)
+                .WithMany(discount => discount.Orders)
+                .HasForeignKey(order => order.DiscountId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 
@@ -149,6 +164,10 @@ public class ApplicationDbContext
         builder.Entity<OrderItem>(entity =>
         {
             entity.Property(item => item.Price)
+                .HasColumnType("numeric(18,2)")
+                .IsRequired();
+
+            entity.Property(item => item.OriginalPrice)
                 .HasColumnType("numeric(18,2)")
                 .IsRequired();
 
@@ -279,6 +298,33 @@ public class ApplicationDbContext
                 review.MaterialId
             })
             .IsUnique();
+        });
+    }
+
+    private static void ConfigureDiscount(ModelBuilder builder)
+    {
+        builder.Entity<Discount>(entity =>
+        {
+            entity.Property(discount => discount.Name)
+                .HasMaxLength(150)
+                .IsRequired();
+
+            entity.Property(discount => discount.Percentage)
+                .HasColumnType("numeric(5,2)")
+                .IsRequired();
+
+            entity.Property(discount => discount.StartsAt)
+                .HasColumnType("timestamp with time zone");
+
+            entity.Property(discount => discount.EndsAt)
+                .HasColumnType("timestamp with time zone");
+
+            entity.HasIndex(discount => new
+            {
+                discount.IsActive,
+                discount.StartsAt,
+                discount.EndsAt
+            });
         });
     }
 }

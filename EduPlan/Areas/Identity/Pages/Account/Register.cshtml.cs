@@ -60,6 +60,9 @@ public class RegisterModel : PageModel
             ErrorMessage = "Passwords do not match.")]
         public string ConfirmPassword { get; set; } = string.Empty;
 
+        [Display(Name = "Student la carieră didactică și master")]
+        public bool IsStudentTeacherMaster { get; set; }
+
         [Required(ErrorMessage = "Captcha answer is required.")]
         [Range(0, 18, ErrorMessage = "Captcha answer is invalid.")]
         [Display(Name = "Captcha answer")]
@@ -121,6 +124,7 @@ public class RegisterModel : PageModel
             FullName = Input.FullName,
             Role = Role.User,
             IsActive = true,
+            IsStudentTeacherMaster = Input.IsStudentTeacherMaster,
             CreatedAt = DateTime.UtcNow
         };
 

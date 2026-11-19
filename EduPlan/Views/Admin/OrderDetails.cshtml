@@ -45,6 +45,15 @@
                     <dd class="col-sm-8">
                         @Model.TotalAmount.ToString("0.00") RON
                     </dd>
+
+                    @if (Model.DiscountAmount > 0)
+                    {
+                        <dt class="col-sm-4">Discount</dt>
+                        <dd class="col-sm-8 text-success">
+                            -@Model.DiscountAmount.ToString("0.00") RON
+                            (@Model.Discount?.Name)
+                        </dd>
+                    }
                 </dl>
             </div>
         </div>
@@ -63,6 +72,12 @@
                             </span>
 
                             <strong>
+                                @if (item.OriginalPrice > item.Price)
+                                {
+                                    <del class="text-muted">
+                                        @item.OriginalPrice.ToString("0.00")
+                                    </del>
+                                }
                                 @item.Price.ToString("0.00") RON
                             </strong>
                         </div>

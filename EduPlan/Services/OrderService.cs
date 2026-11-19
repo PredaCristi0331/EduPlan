@@ -9,10 +9,14 @@ namespace EduPlan.Services;
 public class OrderService : IOrderService
 {
     private readonly ApplicationDbContext _context;
+    private readonly IDiscountService _discountService;
 
-    public OrderService(ApplicationDbContext context)
+    public OrderService(
+        ApplicationDbContext context,
+        IDiscountService discountService)
     {
         _context = context;
+        _discountService = discountService;
     }
 
     public async Task<Order?> CreatePendingOrderAsync(
@@ -59,6 +63,17 @@ public class OrderService : IOrderService
             return null;
         }
 
+        var user = await _context.Users
+            .FirstOrDefaultAsync(item => item.Id == userId);
+
+        if (user is null)
+        {
+            return null;
+        }
+
+        var discount = await _discountService
+            .GetApplicableAsync(user, DateTime.UtcNow);
+
         var executionStrategy =
             _context.Database.CreateExecutionStrategy();
 
@@ -73,16 +88,29 @@ public class OrderService : IOrderService
                 {
                     UserId = userId,
                     Status = OrderStatus.Pending,
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    DiscountId = discount?.Id
                 };
 
                 foreach (var material in materialsToOrder)
                 {
+                    var originalPrice = material.Price;
+                    var price = discount is null
+                        ? originalPrice
+                        : Math.Round(
+                            originalPrice *
+                                (1m - discount.Percentage / 100m),
+                            2,
+                            MidpointRounding.AwayFromZero);
+
                     order.OrderItems.Add(new OrderItem
                     {
                         MaterialId = material.Id,
-                        Price = material.Price
+                        OriginalPrice = originalPrice,
+                        Price = price
                     });
+
+                    order.DiscountAmount += originalPrice - price;
                 }
 
                 _context.Orders.Add(order);
@@ -108,6 +136,7 @@ public class OrderService : IOrderService
                 .ThenInclude(item => item.Material)
             .Include(order => order.Payment)
             .Include(order => order.PaymentHistory)
+            .Include(order => order.Discount)
             .Where(order => order.UserId == userId)
             .OrderByDescending(order => order.CreatedAt)
             .ToListAsync();
@@ -123,6 +152,7 @@ public class OrderService : IOrderService
                 .ThenInclude(item => item.Material)
             .Include(order => order.Payment)
             .Include(order => order.PaymentHistory)
+            .Include(order => order.Discount)
             .FirstOrDefaultAsync(order =>
                 order.Id == orderId &&
                 order.UserId == userId);
@@ -135,6 +165,7 @@ public class OrderService : IOrderService
                 .ThenInclude(item => item.Material)
             .Include(order => order.Payment)
             .Include(order => order.PaymentHistory)
+            .Include(order => order.Discount)
             .FirstOrDefaultAsync(order =>
                 order.Id == orderId);
     }

@@ -15,19 +15,22 @@ public class OrdersController : Controller
     private readonly IMaterialService _materialService;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ILogger<OrdersController> _logger;
+    private readonly IDiscountService _discountService;
 
     public OrdersController(
         IOrderService orderService,
         IPaymentService paymentService,
         IMaterialService materialService,
         UserManager<ApplicationUser> userManager,
-        ILogger<OrdersController> logger)
+        ILogger<OrdersController> logger,
+        IDiscountService discountService)
     {
         _orderService = orderService;
         _paymentService = paymentService;
         _materialService = materialService;
         _userManager = userManager;
         _logger = logger;
+        _discountService = discountService;
     }
 
     [HttpGet]
@@ -106,11 +109,19 @@ public class OrdersController : Controller
                 "Cart");
         }
 
+        var user = await _userManager.GetUserAsync(User);
+        var discount = user is null
+        ? null
+        : await _discountService.GetApplicableAsync(
+            user,
+            DateTime.UtcNow);
+
         return View(
             "Checkout",
             new CheckoutViewModel
         {
-            Materials = materials
+            Materials = materials,
+            Discount = discount
         });
     }
 

@@ -15,5 +15,8 @@ public class OrderItem
     public Material? Material { get; set; }
 
     [Column(TypeName = "numeric(18,2)")]
+    public decimal OriginalPrice { get; set; }
+
+    [Column(TypeName = "numeric(18,2)")]
     public decimal Price { get; set; }
 }

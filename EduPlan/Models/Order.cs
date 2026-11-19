@@ -23,6 +23,13 @@ public class Order
 
     public DateTime? PaidAt { get; set; }
 
+    public int? DiscountId { get; set; }
+
+    public Discount? Discount { get; set; }
+
+    [Column(TypeName = "numeric(18,2)")]
+    public decimal DiscountAmount { get; set; }
+
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 
     public Payment? Payment { get; set; }

@@ -47,6 +47,15 @@
                     <strong>@Model.Total.ToString("0.00") RON</strong>
                 </p>
 
+                @if (Model.Discount is not null)
+                {
+                    <p class="text-success">
+                        @Model.Discount.Name:
+                        -@Model.DiscountAmount.ToString("0.00") RON
+                        (@Model.Discount.Percentage.ToString("0.##")%)
+                    </p>
+                }
+
                 <form action="/Orders/CheckoutUser"
                       method="post"
                       id="checkout-form">

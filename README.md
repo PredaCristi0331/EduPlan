@@ -121,6 +121,21 @@ dotnet tool install --global dotnet-ef --version 10.0.13
 dotnet ef database update --project EduPlan/EduPlan.csproj --startup-project EduPlan/EduPlan.csproj
 ```
 
+### Reduceri și discounturi
+
+Administratorul poate accesa `Admin/Discounts` pentru a crea reduceri cu:
+
+- procentul reducerii;
+- data și ora de început;
+- data și ora de sfârșit;
+- aplicare pentru toți utilizatorii sau doar pentru studenții care urmează
+  carieră didactică împreună cu masterul.
+
+La înregistrare, utilizatorul poate declara eligibilitatea. La checkout,
+aplicația verifică automat perioada activă și aplică cel mai mare discount
+eligibil. În `OrderItems` se păstrează atât `OriginalPrice`, cât și `Price`,
+iar `Orders.DiscountAmount` și istoricul plății reflectă suma redusă.
+
 ## Barem de evaluare și demonstrație
 
 Legendă:

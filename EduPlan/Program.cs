@@ -100,6 +100,7 @@ public partial class Program
         builder.Services.AddScoped<IOrderService, OrderService>();
         builder.Services.AddScoped<IPaymentService, PaymentService>();
         builder.Services.AddScoped<IFileStorageService, FileStorageService>();
+        builder.Services.AddScoped<IDiscountService, DiscountService>();
 
         // Localizare în limba engleză.
         // Pentru input-uri decimal se va folosi punctul: 25.50

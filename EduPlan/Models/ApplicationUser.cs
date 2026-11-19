@@ -17,6 +17,8 @@ public class ApplicationUser : IdentityUser
 
     public bool IsActive { get; set; } = true;
 
+    public bool IsStudentTeacherMaster { get; set; }
+
     public ICollection<Material> Materials { get; set; } = new List<Material>();
 
     public ICollection<Order> Orders { get; set; } = new List<Order>();
