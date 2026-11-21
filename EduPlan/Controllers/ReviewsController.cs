@@ -89,7 +89,7 @@ public class ReviewsController : Controller
         {
             ModelState.AddModelError(
                 string.Empty,
-                "Ai adăugat deja o recenzie pentru acest material.");
+                "You have already added a review for this material.");
         }
 
         if (!ModelState.IsValid)
@@ -106,7 +106,7 @@ public class ReviewsController : Controller
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] =
-            "Recenzia a fost adăugată.";
+            "The review has been added.";
 
         return RedirectToAction(
             "Details",

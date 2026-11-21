@@ -6,7 +6,7 @@ namespace EduPlan.Models;
 
 public class ApplicationUser : IdentityUser
 {
-    [Required(ErrorMessage = "Numele complet este obligatoriu.")]
+    [Required(ErrorMessage = "The full name is required.")]
     [StringLength(150)]
     public string FullName { get; set; } = string.Empty;
 

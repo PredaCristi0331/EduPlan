@@ -54,7 +54,7 @@ public class PaymentController : Controller
         if (order.Status != OrderStatus.Pending)
         {
             TempData["ErrorMessage"] =
-                "Această comandă nu mai poate fi plătită.";
+                "This order cannot be paid anymore.";
 
             return RedirectToAction(
                 "Details",
@@ -90,7 +90,7 @@ public class PaymentController : Controller
             if (string.IsNullOrWhiteSpace(checkoutUrl))
             {
                 TempData["ErrorMessage"] =
-                    "Sesiunea Stripe nu a putut fi creată.";
+                    "The Stripe session could not be created.";
 
                 return RedirectToAction(
                     "Details",
@@ -110,8 +110,8 @@ public class PaymentController : Controller
                 exception.StripeError?.Code ?? "unknown");
 
             TempData["ErrorMessage"] =
-                "Plata nu a putut fi inițializată. " +
-                "Verifică cheia Stripe și configurația contului de test.";
+                "The payment could not be initialized. " +
+                "Verify the Stripe key and the test account configuration.";
 
             return RedirectToAction(
                 "Details",
@@ -199,13 +199,7 @@ public class PaymentController : Controller
         return View(order);
     }
 
-    /*
-     * Webhook Stripe.
-     *
-     * Stripe trimite aici evenimentele de plată.
-     * Endpoint-ul nu folosește autentificarea aplicației,
-     * deoarece request-ul vine de la Stripe.
-     */
+    
     [AllowAnonymous]
     [HttpPost]
     [IgnoreAntiforgeryToken]
@@ -220,7 +214,7 @@ public class PaymentController : Controller
         {
             return StatusCode(
                 StatusCodes.Status500InternalServerError,
-                "Stripe:WebhookSecret nu este configurat.");
+                "Stripe:WebhookSecret configuration is missing.");
         }
 
         var json = await new StreamReader(
@@ -234,7 +228,7 @@ public class PaymentController : Controller
         if (string.IsNullOrWhiteSpace(stripeSignature))
         {
             return BadRequest(
-                "Header-ul Stripe-Signature lipsește.");
+                "The Stripe-Signature header is missing.");
         }
 
         Event stripeEvent;
@@ -249,12 +243,12 @@ public class PaymentController : Controller
         catch (StripeException)
         {
             return BadRequest(
-                "Semnătura webhook-ului Stripe este invalidă.");
+                "The Stripe webhook signature is invalid.");
         }
         catch (Exception)
         {
             return BadRequest(
-                "Webhook-ul Stripe nu a putut fi procesat.");
+                "The Stripe webhook could not be processed.");
         }
 
         switch (stripeEvent.Type)
@@ -269,7 +263,7 @@ public class PaymentController : Controller
                     if (session is null)
                     {
                         return BadRequest(
-                            "Obiectul Checkout Session lipsește.");
+                            "The Checkout Session object is missing.");
                     }
 
                     var orderId =
@@ -278,7 +272,7 @@ public class PaymentController : Controller
                     if (orderId is null)
                     {
                         return BadRequest(
-                            "ID-ul comenzii nu a fost găsit.");
+                            "The order ID was not found.");
                     }
 
                     await _paymentService.MarkAsPaidAsync(
@@ -298,7 +292,7 @@ public class PaymentController : Controller
                     if (failedSession is null)
                     {
                         return BadRequest(
-                            "Obiectul Checkout Session lipsește.");
+                            "The Checkout Session object is missing.");
                     }
 
                     var failedOrderId =

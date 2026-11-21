@@ -25,8 +25,8 @@ public class PaymentService : IPaymentService
         if (string.IsNullOrWhiteSpace(_stripeSettings.SecretKey))
         {
             throw new InvalidOperationException(
-                "Cheia Stripe nu este configurată. " +
-                "Verifică secțiunea Stripe din appsettings.json.");
+                "Stripe secret key is not configured. " +
+                "Verify the Stripe section in appsettings.json.");
         }
 
         StripeConfiguration.ApiKey =
@@ -441,7 +441,7 @@ public class PaymentService : IPaymentService
         {
             throw new ArgumentOutOfRangeException(
                 nameof(amount),
-                "Suma trebuie să fie mai mare decât zero.");
+                "The amount must be greater than zero.");
         }
 
         // Pentru RON, 1 leu = 100 bani.

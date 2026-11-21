@@ -72,33 +72,33 @@ public class MaterialServiceTests
         factory.Context.Materials.AddRange(
             new Material
             {
-                Title = "Matematică clasa a V-a",
+                Title = "Mathematics Grade 5",
                 Description = "Material 1",
-                Subject = "Matematică",
-                SchoolLevel = "Gimnaziu",
-                ClassName = "V",
+                Subject = "Mathematics",
+                SchoolLevel = "Middle School",
+                ClassName = "5th Grade",
                 Price = 20m,
                 AuthorId = "author-1",
                 IsActive = true
             },
             new Material
             {
-                Title = "Limba română clasa a V-a",
+                Title = "Romanian Language Grade 5",
                 Description = "Material 2",
-                Subject = "Limba română",
-                SchoolLevel = "Gimnaziu",
-                ClassName = "V",
+                Subject = "Romanian Language",
+                SchoolLevel = "Middle School",
+                ClassName = "5th Grade",
                 Price = 20m,
                 AuthorId = "author-1",
                 IsActive = true
             },
             new Material
             {
-                Title = "Material inactiv",
+                Title = "Inactive Material",
                 Description = "Material 3",
-                Subject = "Matematică",
-                SchoolLevel = "Gimnaziu",
-                ClassName = "V",
+                Subject = "Mathematics",
+                SchoolLevel = "Middle School",
+                ClassName = "5th Grade",
                 Price = 20m,
                 AuthorId = "author-1",
                 IsActive = false
@@ -111,7 +111,7 @@ public class MaterialServiceTests
 
         var result = await service.SearchAsync(
             searchTerm: null,
-            subject: "Matematică",
+            subject: "Mathematics",
             schoolLevel: null,
             className: null,
             minPrice: null,
@@ -119,7 +119,7 @@ public class MaterialServiceTests
 
         result.Should().ContainSingle();
         result[0].Title.Should()
-            .Be("Matematică clasa a V-a");
+            .Be("Mathematics Grade 5");
     }
 
     [Fact]
@@ -141,9 +141,9 @@ public class MaterialServiceTests
         {
             Title = "Material test",
             Description = "Descriere",
-            Subject = "Matematică",
-            SchoolLevel = "Gimnaziu",
-            ClassName = "V",
+            Subject = "Mathematics",
+            SchoolLevel = "Middle School",
+            ClassName = "5th Grade",
             Price = 10m,
             AuthorId = "author-1",
             IsActive = true

@@ -15,10 +15,10 @@ public class Review
 
     public Material? Material { get; set; }
 
-    [Range(1, 5, ErrorMessage = "Rating-ul trebuie să fie între 1 și 5.")]
+    [Range(1, 5, ErrorMessage = "The rating must be between 1 and 5.")]
     public int Rating { get; set; }
 
-    [Required(ErrorMessage = "Comentariul este obligatoriu.")]
+    [Required(ErrorMessage = "The comment is required.")]
     [StringLength(1000)]
     public string Comment { get; set; } = string.Empty;
 

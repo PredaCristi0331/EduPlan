@@ -41,8 +41,8 @@ public static class DbInitializer
 
                 logger.LogWarning(
                     exception,
-                    "Baza de date nu este încă disponibilă. " +
-                    "Reîncercarea {Attempt}/{MaxAttempts} va avea loc în {DelaySeconds} secunde.",
+                    "   The database is not yet available. " +
+                    "Retrying {Attempt}/{MaxAttempts} in {DelaySeconds} seconds.",
                     attempt,
                     maxAttempts,
                     delay.TotalSeconds);
@@ -56,9 +56,9 @@ public static class DbInitializer
         }
 
         throw new InvalidOperationException(
-            "EduPlan nu a putut inițializa baza de date PostgreSQL după " +
-            $"{maxAttempts} încercări. Pornește PostgreSQL cu " +
-            "'docker compose up -d postgres' și verifică " +
+            "EduPlan Could not initialize the PostgreSQL database after " +
+            $"{maxAttempts} attempts. Start PostgreSQL with " +
+            "'docker compose up -d postgres' and verify " +
             "ConnectionStrings:DefaultConnection.",
             lastException);
     }
@@ -102,7 +102,7 @@ public static class DbInitializer
                     result.Errors.Select(error => error.Description));
 
                 throw new InvalidOperationException(
-                    $"Rolul {role} nu a putut fi creat: {errors}");
+                    $"Role {role} could not be created: {errors}");
             }
         }
     }
@@ -120,7 +120,7 @@ public static class DbInitializer
             string.IsNullOrWhiteSpace(fullName))
         {
             throw new InvalidOperationException(
-                "Configurația SeedAdmin este incompletă.");
+                "Configuration for SeedAdmin is incomplete.");
         }
 
         var admin = await userManager.FindByEmailAsync(email);
@@ -148,7 +148,7 @@ public static class DbInitializer
                     createResult.Errors.Select(error => error.Description));
 
                 throw new InvalidOperationException(
-                    $"Administratorul nu a putut fi creat: {errors}");
+                    $"The administrator could not be created: {errors}");
             }
         }
         else
@@ -171,7 +171,7 @@ public static class DbInitializer
                             passwordResult.Errors.Select(error => error.Description));
 
                         throw new InvalidOperationException(
-                            $"Parola administratorului nu a putut fi resetată: {errors}");
+                            $"Password for administrator could not be reset: {errors}");
                     }
 
                     await userManager.SetLockoutEndDateAsync(
@@ -210,7 +210,7 @@ public static class DbInitializer
                     roleResult.Errors.Select(error => error.Description));
 
                 throw new InvalidOperationException(
-                    $"Rolul Admin nu a putut fi atribuit: {errors}");
+                    $"Role {nameof(Role.Admin)} could not be assigned: {errors}");
             }
         }
     }

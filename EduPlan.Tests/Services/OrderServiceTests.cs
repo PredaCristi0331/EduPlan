@@ -14,7 +14,7 @@ public class OrderServiceTests
             Id = "student-1",
             UserName = "student@test.ro",
             Email = "student@test.ro",
-            FullName = "Student Profesor",
+            FullName = "Teacher Test",
             Role = Role.User,
             IsActive = true,
             IsStudentTeacherMaster = true
@@ -25,18 +25,18 @@ public class OrderServiceTests
             Id = "author-1",
             UserName = "author@test.ro",
             Email = "author@test.ro",
-            FullName = "Autor Test",
+            FullName = "Author Test",
             Role = Role.Author,
             IsActive = true
         };
 
         var material = new Material
         {
-            Title = "Material cu reducere",
-            Description = "Descriere",
-            Subject = "Matematică",
-            SchoolLevel = "Gimnaziu",
-            ClassName = "V",
+            Title = "Material with discount",
+            Description = "Description of the material with discount",
+            Subject = "Mathematics",
+            SchoolLevel = "Middle School",
+            ClassName = "5th Grade",
             Price = 100m,
             AuthorId = author.Id,
             IsActive = true
@@ -46,7 +46,7 @@ public class OrderServiceTests
         factory.Context.Materials.Add(material);
         factory.Context.Discounts.Add(new Discount
         {
-            Name = "Discount master didactic",
+            Name = "Discount master student",
             Percentage = 20m,
             StartsAt = DateTime.UtcNow.AddDays(-1),
             EndsAt = DateTime.UtcNow.AddDays(1),
@@ -80,7 +80,7 @@ public class OrderServiceTests
             Id = "user-1",
             UserName = "user@test.ro",
             Email = "user@test.ro",
-            FullName = "Utilizator Test",
+            FullName = "User Test",
             Role = Role.User,
             IsActive = true
         };
@@ -90,18 +90,18 @@ public class OrderServiceTests
             Id = "author-1",
             UserName = "author@test.ro",
             Email = "author@test.ro",
-            FullName = "Autor Test",
+            FullName = "Author Test",
             Role = Role.Author,
             IsActive = true
         };
 
         var material = new Material
         {
-            Title = "Material aprobat",
-            Description = "Descriere",
-            Subject = "Matematică",
-            SchoolLevel = "Gimnaziu",
-            ClassName = "V",
+            Title = "Approved Material",
+            Description = "Description of the approved material",
+            Subject = "Mathematics",
+            SchoolLevel = "Middle School",
+            ClassName = "5th Grade",
             Price = 25m,
             AuthorId = author.Id,
             IsActive = true
@@ -170,7 +170,7 @@ public class OrderServiceTests
             Id = "user-1",
             UserName = "user@test.ro",
             Email = "user@test.ro",
-            FullName = "Utilizator Test",
+            FullName = "User Test",
             Role = Role.User,
             IsActive = true
         };
@@ -180,7 +180,7 @@ public class OrderServiceTests
             Id = "author-1",
             UserName = "author@test.ro",
             Email = "author@test.ro",
-            FullName = "Autor Test",
+            FullName = "Author Test",
             Role = Role.Author,
             IsActive = true
         };
@@ -188,10 +188,10 @@ public class OrderServiceTests
         var firstMaterial = new Material
         {
             Title = "Material 1",
-            Description = "Descriere 1",
-            Subject = "Matematică",
-            SchoolLevel = "Gimnaziu",
-            ClassName = "V",
+            Description = "Description of the first material",
+            Subject = "Mathematics",
+            SchoolLevel = "Middle School",
+            ClassName = "5th Grade",
             Price = 10m,
             AuthorId = "author-1",
             IsActive = true
@@ -200,10 +200,10 @@ public class OrderServiceTests
         var secondMaterial = new Material
         {
             Title = "Material 2",
-            Description = "Descriere 2",
-            Subject = "Română",
-            SchoolLevel = "Gimnaziu",
-            ClassName = "V",
+            Description = "Description of the second material",
+            Subject = "Mathematics",
+            SchoolLevel = "Middle School",
+            ClassName = "5th Grade",
             Price = 15m,
             AuthorId = "author-1",
             IsActive = true
@@ -244,7 +244,7 @@ public class OrderServiceTests
             Id = "user-1",
             UserName = "user@test.ro",
             Email = "user@test.ro",
-            FullName = "Utilizator Test",
+            FullName = "User Test",
             Role = Role.User,
             IsActive = true
         };
@@ -254,18 +254,18 @@ public class OrderServiceTests
             Id = "author-1",
             UserName = "author@test.ro",
             Email = "author@test.ro",
-            FullName = "Autor Test",
+            FullName = "Author Test",
             Role = Role.Author,
             IsActive = true
         };
 
         var material = new Material
         {
-            Title = "Material cumpărat",
+            Title = "Buyed Material",
             Description = "Descriere",
-            Subject = "Matematică",
-            SchoolLevel = "Gimnaziu",
-            ClassName = "V",
+            Subject = "Mathematics",
+            SchoolLevel = "Middle School",
+            ClassName = "5th Grade",
             Price = 20m,
             AuthorId = "author-1",
             IsActive = true
@@ -312,7 +312,7 @@ public class OrderServiceTests
             Id = "user-1",
             UserName = "user@test.ro",
             Email = "user@test.ro",
-            FullName = "Utilizator Test",
+            FullName = "User Test",
             Role = Role.User,
             IsActive = true
         };
@@ -322,18 +322,18 @@ public class OrderServiceTests
             Id = "author-1",
             UserName = "author@test.ro",
             Email = "author@test.ro",
-            FullName = "Autor Test",
+            FullName = "Author Test",
             Role = Role.Author,
             IsActive = true
         };
 
         var material = new Material
         {
-            Title = "Material cumpărat",
-            Description = "Descriere",
-            Subject = "Matematică",
-            SchoolLevel = "Gimnaziu",
-            ClassName = "V",
+            Title = "Buyed Material",
+            Description = "Description",
+            Subject = "Mathematics",
+            SchoolLevel = "Middle School",
+            ClassName = "5th Grade",
             Price = 20m,
             AuthorId = "author-1",
             IsActive = true

@@ -57,7 +57,7 @@ public class FileStorageServiceTests : IDisposable
             0,
             stream.Length,
             "file",
-            "planificare.pdf")
+            "planificate.pdf")
         {
             Headers = new HeaderDictionary(),
             ContentType = "application/pdf"
@@ -68,7 +68,7 @@ public class FileStorageServiceTests : IDisposable
 
         result.OriginalFileName
             .Should()
-            .Be("planificare.pdf");
+            .Be("planificate.pdf");
 
         result.RelativePath
             .Should()
@@ -76,7 +76,7 @@ public class FileStorageServiceTests : IDisposable
 
         result.RelativePath
             .Should()
-            .NotContain("planificare.pdf");
+            .NotContain("planification.pdf");
 
         result.ContentType
             .Should()

@@ -69,7 +69,7 @@ public class AdminController : Controller
             discount.Percentage > 100)
         {
             TempData["ErrorMessage"] =
-                "Verifică procentul și perioada reducerii.";
+                "Verify the discount percentage and period.";
 
             return RedirectToAction(nameof(Discounts));
         }
@@ -78,7 +78,7 @@ public class AdminController : Controller
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] =
-            "Reducerea a fost creată.";
+            "The discount has been created.";
 
         return RedirectToAction(nameof(Discounts));
     }
@@ -191,7 +191,7 @@ public class AdminController : Controller
         if (user.Id == currentAdminId)
         {
             TempData["ErrorMessage"] =
-                "Nu îți poți dezactiva propriul cont.";
+                "The status of an admin user cannot be changed from this section.";
 
             return RedirectToAction(nameof(Users));
         }
@@ -199,8 +199,7 @@ public class AdminController : Controller
         if (user.Role == Role.Admin)
         {
             TempData["ErrorMessage"] =
-                "Conturile de administrator nu pot fi dezactivate " +
-                "din această secțiune.";
+                "The status of an admin user cannot be changed from this section.";
 
             return RedirectToAction(nameof(Users));
         }
@@ -212,14 +211,14 @@ public class AdminController : Controller
         if (!result.Succeeded)
         {
             TempData["ErrorMessage"] =
-                "Statusul utilizatorului nu a putut fi modificat.";
+                "The user's status could not be updated.";
 
             return RedirectToAction(nameof(Users));
         }
 
         TempData["SuccessMessage"] = user.IsActive
-            ? "Utilizatorul a fost activat."
-            : "Utilizatorul a fost dezactivat.";
+            ? "The user has been activated."
+            : "The user has been deactivated.";
 
         return RedirectToAction(nameof(Users));
     }
@@ -242,7 +241,7 @@ public class AdminController : Controller
         if (user.Id == currentAdminId)
         {
             TempData["ErrorMessage"] =
-                "Nu îți poți modifica propriul rol.";
+                "You cannot change your own role.";
 
             return RedirectToAction(nameof(Users));
         }
@@ -254,7 +253,7 @@ public class AdminController : Controller
                 StringComparer.OrdinalIgnoreCase))
         {
             TempData["ErrorMessage"] =
-                "Rolul selectat nu este valid.";
+                "The selected role is not valid.";
 
             return RedirectToAction(nameof(Users));
         }
@@ -272,7 +271,7 @@ public class AdminController : Controller
             if (!createRoleResult.Succeeded)
             {
                 TempData["ErrorMessage"] =
-                    "Rolul nu a putut fi creat.";
+                    "The role could not be created.";
 
                 return RedirectToAction(nameof(Users));
             }
@@ -289,7 +288,7 @@ public class AdminController : Controller
             if (!removeRolesResult.Succeeded)
             {
                 TempData["ErrorMessage"] =
-                    "Rolul actual nu a putut fi eliminat.";
+                    "The current roles could not be removed.";
 
                 return RedirectToAction(nameof(Users));
             }
@@ -301,7 +300,7 @@ public class AdminController : Controller
         if (!addRoleResult.Succeeded)
         {
             TempData["ErrorMessage"] =
-                "Noul rol nu a putut fi atribuit.";
+                "The new role could not be assigned.";
 
             return RedirectToAction(nameof(Users));
         }
@@ -313,13 +312,13 @@ public class AdminController : Controller
         if (!updateResult.Succeeded)
         {
             TempData["ErrorMessage"] =
-                "Rolul utilizatorului nu a putut fi salvat.";
+                "The user's role could not be updated.";
 
             return RedirectToAction(nameof(Users));
         }
 
         TempData["SuccessMessage"] =
-            $"Rolul utilizatorului a fost schimbat în {normalizedRole}.";
+            $"User {user.UserName} has been assigned the role {normalizedRole}.";
 
         return RedirectToAction(nameof(Users));
     }
@@ -370,7 +369,7 @@ public class AdminController : Controller
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] =
-            "Materialul a fost dezactivat.";
+            "The material has been deactivated.";
 
         return RedirectToAction(nameof(Materials));
     }
@@ -393,7 +392,7 @@ public class AdminController : Controller
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] =
-            "Materialul a fost activat.";
+            "The material has been activated.";
 
         return RedirectToAction(nameof(Materials));
     }
@@ -416,7 +415,7 @@ public class AdminController : Controller
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] =
-            "Materialul a fost eliminat logic.";
+            "The material has been deleted.";
 
         return RedirectToAction(nameof(Materials));
     }
@@ -493,7 +492,7 @@ public class AdminController : Controller
         if (order.Status != OrderStatus.Pending)
         {
             TempData["ErrorMessage"] =
-                "Doar comenzile Pending pot fi anulate.";
+                "Only pending orders can be cancelled.";
 
             return RedirectToAction(
                 nameof(OrderDetails),
@@ -521,7 +520,7 @@ public class AdminController : Controller
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] =
-            "Comanda a fost anulată.";
+            "Order cancelled successfully.";
 
         return RedirectToAction(
             nameof(OrderDetails),
@@ -544,7 +543,7 @@ public class AdminController : Controller
         if (order.Status != OrderStatus.Pending)
         {
             TempData["ErrorMessage"] =
-                "Doar comenzile Pending pot fi aprobate.";
+                "Only pending orders can be approved.";
 
             return RedirectToAction(
                 nameof(OrderDetails),
@@ -557,8 +556,8 @@ public class AdminController : Controller
         TempData[approved
                 ? "SuccessMessage"
                 : "ErrorMessage"] = approved
-            ? "Plata comenzii a fost acceptată."
-            : "Plata comenzii nu a putut fi acceptată.";
+            ? "The payment for the order has been accepted."
+            : "The payment for the order could not be accepted.";
 
         return RedirectToAction(
             nameof(OrderDetails),
@@ -601,4 +600,5 @@ public class AdminController : Controller
             nameof(OrderDetails),
             new { id });
     }
+
 }

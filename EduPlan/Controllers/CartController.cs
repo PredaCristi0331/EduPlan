@@ -59,7 +59,7 @@ public class CartController : Controller
         if (materialIds.Contains(id))
         {
             TempData["InfoMessage"] =
-                "Materialul există deja în coș.";
+                "The material already exists in the cart.";
 
             return RedirectToAction(nameof(Index));
         }
@@ -68,7 +68,7 @@ public class CartController : Controller
         SaveCartMaterialIds(materialIds);
 
         TempData["SuccessMessage"] =
-            "Materialul a fost adăugat în coș.";
+            "The material has been added to the cart.";
 
         return RedirectToAction(nameof(Index));
     }
@@ -83,7 +83,7 @@ public class CartController : Controller
         SaveCartMaterialIds(materialIds);
 
         TempData["SuccessMessage"] =
-            "Materialul a fost eliminat din coș.";
+            "The material has been removed from the cart.";
 
         return RedirectToAction(nameof(Index));
     }
@@ -95,7 +95,7 @@ public class CartController : Controller
         HttpContext.Session.Remove(CartSessionKey);
 
         TempData["SuccessMessage"] =
-            "Coșul a fost golit.";
+            "The cart has been cleared.";
 
         return RedirectToAction(nameof(Index));
     }
