@@ -46,6 +46,23 @@ EduPlan/
 11. Panou de administrare pentru utilizatori, materiale și comenzi.
 12. Carusel de imagini, animații și interfață responsive.
 
+## Publicare pe GitHub Pages
+
+Repository-ul include o pagină statică de prezentare în `docs/`, publicată
+automat prin `.github/workflows/deploy-pages.yml` la fiecare push pe branch-ul
+`master`. Workflow-ul copiază imaginile existente, încarcă artifact-ul Pages
+și îl publică.
+
+Pentru prima publicare, activează GitHub Pages din **Settings → Pages**, apoi
+selectează **GitHub Actions** ca sursă de build/deployment. După primul run
+reușit, pagina va fi disponibilă la:
+
+`https://predacristi0331.github.io/EduPlan/`
+
+GitHub Pages găzduiește doar această prezentare statică. Backend-ul ASP.NET
+Core, PostgreSQL, autentificarea și plățile Stripe necesită hosting separat și
+nu vor funcționa pe această adresă.
+
 ## Instalare și rulare
 
 Este necesar .NET 10 SDK și PostgreSQL.
